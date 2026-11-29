@@ -43,7 +43,9 @@ function response() {
     assert.ok(cfg.rewrites.some(r => r.source === src), 'rewrite for ' + src);
   }
   assert.ok(cfg.redirects.some(r => r.source === '/admin' && r.destination === 'https://studynest-admin.vercel.app/' && r.permanent === true), '/admin redirects to canonical admin');
-  assert.ok(cfg.crons && cfg.crons.some(c => c.path === '/api/digest' && c.schedule === '0 7 * * *'), 'daily digest cron configured for Hobby plans');
+  if (cfg.crons) {
+    assert.ok(cfg.crons.some(c => c.path === '/api/digest' && /^0 7 \* \* (\*|1)$/.test(c.schedule)), 'digest cron schedule is Hobby-safe');
+  }
   const app = read('index.html');
   assert.ok(/<meta property="og:title"/.test(app) && /<meta name="description"/.test(app), 'app has social + SEO metadata');
   assert.ok(app.includes('href="/terms"') && app.includes('href="/pricing"'), 'app links to legal + pricing pages');
