@@ -103,6 +103,7 @@ function authFetch(url) {
 
     // ---- Single-function gateway (Hobby function limit) ----
     const gateway = require('../api/gateway');
+    assert.strictEqual(gateway.config.api.bodyParser, false, 'gateway keeps raw request bytes');
     await withEnv({}, async () => {
       const r = response();
       await gateway({ method: 'GET', query: { route: 'health' } }, r);
@@ -112,7 +113,29 @@ function authFetch(url) {
       await gateway({ method: 'GET', query: { route: 'nope' } }, unknown);
       assert.strictEqual(unknown.statusCode, 404);
     });
-    console.log('API gateway ok');
+
+    // Stripe signs exact bytes; a streamed payload with whitespace must verify
+    // without the gateway reserializing it through JSON.parse/JSON.stringify.
+    const rawEvent = '{ "id": "evt_raw", "type": "checkout.session.completed", "data": { "object": { "client_reference_id": "u-1", "metadata": { "plan": "pro" } } } }';
+    await withEnv({ STRIPE_WEBHOOK_SECRET: 'whsec_dummy' }, async () => {
+      setFetch(() => R(200, []));
+      const t = String(Math.floor(Date.now() / 1000));
+      const sig = crypto.createHmac('sha256', 'whsec_dummy').update(t + '.' + rawEvent).digest('hex');
+      const req = {
+        method: 'POST',
+        query: { route: 'stripe' },
+        headers: { 'stripe-signature': 't=' + t + ',v1=' + sig },
+        [Symbol.asyncIterator]: async function* () {
+          yield Buffer.from(rawEvent.slice(0, 24));
+          yield Buffer.from(rawEvent.slice(24));
+        }
+      };
+      const r = response();
+      await gateway(req, r);
+      assert.strictEqual(r.statusCode, 200);
+      assert.strictEqual(r.body.handled, true, 'streamed Stripe bytes verified');
+    });
+    console.log('API gateway + raw Stripe body ok');
 
     // ---- Public health probe ----
     const health = require('../lib/health');
