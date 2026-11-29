@@ -134,7 +134,13 @@ module.exports = async function handler(req, res) {
       const provided = String(h['x-cron-secret'] || (auth.startsWith('Bearer ') ? auth.slice(7) : ''));
       if (!secret || !provided || provided !== secret) return res.status(401).json({ ok: false, error: 'Cron secret required' });
       if (!service(E)) return res.status(503).json({ ok: false, error: 'Service role key not configured' });
-      const settings = await supa(E, '/rest/v1/digest_settings?select=user_id,day_of_week&enabled=eq.true', null);
+      // Hobby plans allow only daily cron schedules. The handler filters by the
+      // user's saved weekday so everyone still receives one digest per week.
+      // ?force=1 is a manual/test override for someone who already knows CRON_SECRET.
+      const forced = String((req.query && req.query.force) || '') === '1';
+      const day = new Date().getUTCDay();
+      const dayFilter = forced ? '' : '&day_of_week=eq.' + day;
+      const settings = await supa(E, '/rest/v1/digest_settings?select=user_id,day_of_week&enabled=eq.true' + dayFilter, null);
       if (!settings.ok) return res.status(502).json({ ok: false, error: 'Could not read digest settings' });
       let sent = 0, skipped = 0, failed = 0;
       for (const s of (settings.data || [])) {

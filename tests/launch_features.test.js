@@ -259,7 +259,12 @@ function authFetch(url) {
       const r = response();
       await digest({ method: 'GET', headers: { 'x-cron-secret': 'cron_dummy' } }, r);
       assert.strictEqual(r.statusCode, 200);
+      assert.ok(lastFetch.url.includes('day_of_week=eq.' + new Date().getUTCDay()), 'daily cron filters each user to their digest weekday');
       assert.deepStrictEqual({ sent: r.body.sent, skipped: r.body.skipped, failed: r.body.failed }, { sent: 0, skipped: 0, failed: 0 });
+      const forced = response();
+      await digest({ method: 'GET', query: { force: '1' }, headers: { 'x-cron-secret': 'cron_dummy' } }, forced);
+      assert.strictEqual(forced.statusCode, 200);
+      assert.ok(!lastFetch.url.includes('day_of_week='), 'manual force sends every opted-in user');
     });
     console.log('digest auth + cron guards ok');
 
