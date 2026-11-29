@@ -39,10 +39,10 @@ function response() {
   for (const p of ['/', '/pdfs', '/pricing', '/changelog', '/status', '/terms', '/privacy', '/refund']) assert.ok(map.includes(p), 'sitemap has ' + p);
   assert.ok(read('robots.txt').includes('Sitemap:'), 'robots points to sitemap');
   const cfg = JSON.parse(read('vercel.json'));
-  for (const src of ['/pdfs', '/pricing', '/changelog', '/status', '/terms', '/privacy', '/refund', '/favicon.ico']) {
+  for (const src of ['/admin', '/admin/(.*)', '/pdfs', '/pricing', '/changelog', '/status', '/terms', '/privacy', '/refund', '/favicon.ico']) {
     assert.ok(cfg.rewrites.some(r => r.source === src), 'rewrite for ' + src);
   }
-  assert.ok(cfg.redirects.some(r => r.source === '/admin' && r.destination === 'https://studynest-admin.vercel.app/' && r.permanent === true), '/admin redirects to canonical admin');
+  assert.ok(read('admin.html').includes('https://studynest-admin.vercel.app/') && read('admin.html').includes('window.location.replace'), '/admin redirects to canonical admin');
   if (cfg.crons) {
     assert.ok(cfg.crons.some(c => c.path === '/api/digest' && /^0 7 \* \* (\*|1)$/.test(c.schedule)), 'digest cron schedule is Hobby-safe');
   }

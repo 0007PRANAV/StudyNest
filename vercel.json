@@ -10,19 +10,15 @@
       "maxDuration": 60
     }
   },
-  "redirects": [
+  "rewrites": [
     {
       "source": "/admin",
-      "destination": "https://studynest-admin.vercel.app/",
-      "permanent": true
+      "destination": "/admin.html"
     },
     {
       "source": "/admin/(.*)",
-      "destination": "https://studynest-admin.vercel.app/$1",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
+      "destination": "/admin.html"
+    },
     {
       "source": "/pdfs",
       "destination": "/pdfs.html"
