@@ -47,6 +47,7 @@ Set only the variables for the services you want to activate:
 
 - Canonical admin URL: `https://studynest-admin.vercel.app/`. The main-site `/admin` route redirects there.
 - Verify public configuration with `GET /api/health` (booleans/status only) and `GET /api/email-status`.
+- The launch APIs share one Vercel Function (`api/gateway.js`) because Hobby projects allow only 12 Functions per deployment. Public URLs stay unchanged via rewrites; handler logic lives in `lib/`.
 - Before inviting real users, confirm Resend domain verification, Stripe keys/webhook, VAPID keys, and Sentry DSN in the deployment environment.
 
 ### Security and data notes

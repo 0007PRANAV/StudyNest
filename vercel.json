@@ -17,6 +17,42 @@
       "destination": "/admin.html"
     },
     {
+      "source": "/api/analytics",
+      "destination": "/api/gateway?route=analytics"
+    },
+    {
+      "source": "/api/checkout",
+      "destination": "/api/gateway?route=checkout"
+    },
+    {
+      "source": "/api/digest",
+      "destination": "/api/gateway?route=digest"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/gateway?route=health"
+    },
+    {
+      "source": "/api/portal",
+      "destination": "/api/gateway?route=portal"
+    },
+    {
+      "source": "/api/push-config",
+      "destination": "/api/gateway?route=push-config"
+    },
+    {
+      "source": "/api/push-send",
+      "destination": "/api/gateway?route=push-send"
+    },
+    {
+      "source": "/api/push-subscribe",
+      "destination": "/api/gateway?route=push-subscribe"
+    },
+    {
+      "source": "/api/stripe",
+      "destination": "/api/gateway?route=stripe"
+    },
+    {
       "source": "/pdfs",
       "destination": "/pdfs.html"
     },

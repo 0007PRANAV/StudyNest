@@ -101,8 +101,21 @@ function authFetch(url) {
     }
     console.log('pricing + deploy config ok');
 
+    // ---- Single-function gateway (Hobby function limit) ----
+    const gateway = require('../api/gateway');
+    await withEnv({}, async () => {
+      const r = response();
+      await gateway({ method: 'GET', query: { route: 'health' } }, r);
+      assert.strictEqual(r.statusCode, 200);
+      assert.strictEqual(r.body.service, 'StudyNest');
+      const unknown = response();
+      await gateway({ method: 'GET', query: { route: 'nope' } }, unknown);
+      assert.strictEqual(unknown.statusCode, 404);
+    });
+    console.log('API gateway ok');
+
     // ---- Public health probe ----
-    const health = require('../api/health');
+    const health = require('../lib/health');
     await withEnv({}, async () => {
       const r = response();
       await health({ method: 'GET' }, r);
@@ -146,7 +159,7 @@ function authFetch(url) {
     console.log('public config flags ok');
 
     // ---- Checkout ----
-    const checkout = require('../api/checkout');
+    const checkout = require('../lib/checkout');
     await withEnv({}, async () => {
       setFetch(url => authFetch(url));
       let r = response(); await checkout({ method: 'GET' }, r); assert.strictEqual(r.statusCode, 405);
@@ -170,7 +183,7 @@ function authFetch(url) {
     console.log('checkout guards + Stripe session ok');
 
     // ---- Billing portal ----
-    const portal = require('../api/portal');
+    const portal = require('../lib/portal');
     await withEnv({}, async () => {
       setFetch(url => authFetch(url));
       let r = response(); await portal({ method: 'GET' }, r); assert.strictEqual(r.statusCode, 405);
@@ -203,7 +216,7 @@ function authFetch(url) {
     console.log('billing portal guards + session ok');
 
     // ---- Web Push config / subscribe / send ----
-    const pushConfig = require('../api/push-config');
+    const pushConfig = require('../lib/push-config');
     await withEnv({ VAPID_PRIVATE_KEY: 'private_dummy' }, async () => {
       const r = response();
       await pushConfig({ method: 'GET' }, r);
@@ -218,7 +231,7 @@ function authFetch(url) {
       assert.strictEqual(r.body.vapidPublicKey, 'vapid_public_dummy');
       assert.ok(!JSON.stringify(r.body).includes('private_dummy'));
     });
-    const pushSubscribe = require('../api/push-subscribe');
+    const pushSubscribe = require('../lib/push-subscribe');
     await withEnv({}, async () => {
       setFetch(url => authFetch(url));
       let r = response();
@@ -233,7 +246,7 @@ function authFetch(url) {
       assert.ok(lastFetch.url.includes('/rest/v1/push_subscriptions'));
       assert.strictEqual(JSON.parse(lastFetch.opt.body).user_id, 'u-1');
     });
-    const pushSend = require('../api/push-send');
+    const pushSend = require('../lib/push-send');
     await withEnv({}, async () => {
       setFetch(url => authFetch(url));
       const r = response();
@@ -243,7 +256,7 @@ function authFetch(url) {
     console.log('push config, subscribe + send guards ok');
 
     // ---- Weekly digest ----
-    const digest = require('../api/digest');
+    const digest = require('../lib/digest');
     await withEnv({}, async () => {
       setFetch(() => { throw new Error('No fetch expected for unauthenticated digest'); });
       let r = response(); await digest({ method: 'POST', body: {}, headers: {} }, r); assert.strictEqual(r.statusCode, 401);
@@ -271,7 +284,7 @@ function authFetch(url) {
     console.log('digest auth + cron guards ok');
 
     // ---- Privacy-friendly analytics ----
-    const analytics = require('../api/analytics');
+    const analytics = require('../lib/analytics');
     await withEnv({}, async () => {
       const r = response();
       await analytics({ method: 'POST', body: { aid: 'aid_dummy', event: 'app_open', page: '/' } }, r);
@@ -294,7 +307,7 @@ function authFetch(url) {
     console.log('analytics privacy ok');
 
     // ---- Stripe webhook signature ----
-    const stripe = require('../api/stripe');
+    const stripe = require('../lib/stripe');
     const event = JSON.stringify({ id: 'evt_dummy', type: 'checkout.session.completed', data: { object: { client_reference_id: 'u-1', metadata: { plan: 'pro' }, customer: 'cus_dummy' } } });
     await withEnv({}, async () => {
       const r = response();

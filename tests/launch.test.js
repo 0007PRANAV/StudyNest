@@ -42,6 +42,10 @@ function response() {
   for (const src of ['/admin', '/admin/(.*)', '/pdfs', '/pricing', '/changelog', '/status', '/terms', '/privacy', '/refund', '/favicon.ico']) {
     assert.ok(cfg.rewrites.some(r => r.source === src), 'rewrite for ' + src);
   }
+  for (const route of ['analytics', 'checkout', 'digest', 'health', 'portal', 'push-config', 'push-send', 'push-subscribe', 'stripe']) {
+    const name = '/api/' + route;
+    assert.ok(cfg.rewrites.some(r => r.source === name && r.destination === '/api/gateway?route=' + route), 'gateway rewrite for ' + name);
+  }
   assert.ok(read('admin.html').includes('https://studynest-admin.vercel.app/') && read('admin.html').includes('window.location.replace'), '/admin redirects to canonical admin');
   if (cfg.crons) {
     assert.ok(cfg.crons.some(c => c.path === '/api/digest' && /^0 7 \* \* (\*|1)$/.test(c.schedule)), 'digest cron schedule is Hobby-safe');
