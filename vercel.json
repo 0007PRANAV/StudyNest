@@ -21,6 +21,10 @@
       "destination": "/pdfs.html"
     },
     {
+      "source": "/favicon.ico",
+      "destination": "/icon-192.png"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

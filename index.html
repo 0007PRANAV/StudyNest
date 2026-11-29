@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>StudyNest</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0f0f1a">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StudyNest">
 <style>
   :root {
@@ -25,6 +27,53 @@
     --radius: 16px;
     --font: 'Segoe UI', system-ui, sans-serif;
   }
+  /* ===== LIGHT THEME (per account, switched from the top bar) ===== */
+  body[data-theme="light"] { --bg:#f3f6fb; --surface:#fff; --card:#fff; --text:#0f172a; --muted:#64748b; --border:rgba(15,23,42,.1); --accent:#0e9aa7; --accent2:#7c3aed; --accent3:#d97706; }
+  body[data-theme="light"] .topbar, body[data-theme="light"] .bottom-nav { background:#fff; }
+  body[data-theme="light"] .inp { background:#f1f5f9; color:#0f172a; }
+  body[data-theme="light"] .card, body[data-theme="light"] .today-ring, body[data-theme="light"] .quick-btn { box-shadow:0 2px 12px rgba(15,23,42,.06); }
+  body[data-theme="light"] .lib-cover, body[data-theme="light"] .vid-thumb { color:#fff; }
+  /* ===== TODAY / PROGRESS / SEARCH / SHARED UI ===== */
+  .topbar-icon { cursor:pointer; font-size:1.05rem; padding:4px 5px; border-radius:10px; user-select:none; transition:background .2s; }
+  .topbar-icon:active { background:var(--border); }
+  .today-hero { border-radius:20px; padding:16px; margin-bottom:12px; background:linear-gradient(135deg,rgba(0,245,200,.16),rgba(124,58,237,.22)); border:1px solid rgba(0,245,200,.25); }
+  .today-hero h2 { font-size:1.12rem; margin:2px 0 3px; }
+  .today-meta { display:flex; gap:7px; flex-wrap:wrap; font-size:.72rem; color:var(--muted); }
+  .today-pill { background:var(--border); border-radius:999px; padding:4px 9px; color:var(--text); }
+  .today-rings { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+  .today-ring { text-align:center; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 4px; }
+  .ring { width:62px; height:62px; border-radius:50%; margin:0 auto 5px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.82rem; font-weight:800; }
+  .ring span { font-size:.58rem; font-weight:600; color:var(--muted); }
+  .today-card-title { font-weight:700; font-size:.86rem; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  .today-row { display:flex; gap:9px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:.8rem; }
+  .today-check { width:20px; height:20px; border-radius:7px; border:2px solid var(--accent); flex:0 0 20px; display:flex; align-items:center; justify-content:center; font-size:.7rem; cursor:pointer; }
+  .today-check.on { background:var(--accent); color:#000; }
+  .quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .quick-btn { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:11px 4px; text-align:center; cursor:pointer; font-size:.65rem; color:var(--text); }
+  .quick-btn b { display:block; font-size:1.2rem; margin-bottom:4px; }
+  .progress-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .progress-stat { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px; text-align:center; }
+  .progress-stat b { display:block; font-size:1.05rem; color:var(--accent); }
+  .progress-stat span { font-size:.64rem; color:var(--muted); }
+  .bar-chart { display:flex; align-items:flex-end; gap:6px; height:96px; padding-top:6px; }
+  .bar-col { flex:1; text-align:center; font-size:.6rem; color:var(--muted); }
+  .bar { width:100%; max-width:26px; margin:0 auto 4px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,var(--accent),rgba(0,245,200,.25)); min-height:3px; }
+  .heat-grid { display:grid; grid-template-columns:repeat(14,1fr); gap:4px; }
+  .heat { aspect-ratio:1; border-radius:4px; background:var(--border); }
+  .goal-line { display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--border); }
+  .goal-line input { width:58px; background:var(--border); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:5px; text-align:center; font-size:.78rem; }
+  .goal-track { flex:1; height:7px; background:var(--border); border-radius:9px; overflow:hidden; }
+  .goal-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:9px; }
+  .search-res { display:flex; gap:10px; align-items:center; padding:9px; border-radius:12px; cursor:pointer; border-top:1px solid var(--border); }
+  .search-res:active { background:var(--border); }
+  .search-kind { font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .vid-path { background:linear-gradient(140deg,rgba(124,58,237,.18),rgba(0,245,200,.1)); border:1px solid rgba(124,58,237,.3); border-radius:16px; padding:12px; margin-bottom:9px; cursor:pointer; }
+  .path-step { display:flex; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:.8rem; cursor:pointer; }
+  .lib-shelf { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; scrollbar-width:none; }
+  .lib-shelf::-webkit-scrollbar { display:none; }
+  .shelf-book { flex:0 0 116px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:9px; cursor:pointer; }
+  .shelf-book b { display:block; font-size:.7rem; line-height:1.3; max-height:2.6em; overflow:hidden; }
+  .view-pills { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; max-width: 480px; margin: 0 auto; position: relative; overflow-x: hidden; }
 
@@ -477,6 +526,8 @@
   <div class="topbar">
     <div class="topbar-title">📚 StudyNest</div>
     <div class="topbar-right">
+      <div class="topbar-icon" id="topSearch" onclick="searchOpen()" title="Search everything (Ctrl + K)">🔍</div>
+      <div class="topbar-icon" id="themeBtn" onclick="themeToggle()" title="Switch light / dark theme">🌙</div>
       <div class="streak-chip" id="topbarStreak" onclick="showPage('pageAwards', document.querySelector('.nav-item[onclick*=&quot;pageAwards&quot;]'))" title="Daily streak — tap to see your rewards">🔥 <span id="topbarStreakNum">0</span></div>
       <div class="bell-wrap" id="notifBell" onclick="notificationsModal()" title="Notifications">🔔<span class="bell-count" id="notifCount" style="display:none;">0</span></div>
       <div class="topbar-pfp" id="topbarPfp" onclick="goProfile()"></div>
@@ -485,8 +536,11 @@
 
   <!-- PAGES -->
 
-  <!-- HOME / NOTES -->
-  <div class="page active" id="pageNotes">
+  <!-- TODAY / HOME DASHBOARD -->
+  <div class="page active" id="pageToday"><div id="todayRoot"></div></div>
+
+  <!-- NOTES -->
+  <div class="page" id="pageNotes">
     <div class="section-title">📓 My Notes</div>
     <div class="subject-tabs" id="subjectTabs">
       <button class="subject-tab sub-chem active" onclick="switchSubject('chemistry',this)">⚗️ Chemistry</button>
@@ -617,6 +671,9 @@
     <div id="awardsRoot"></div>
   </div>
 
+  <!-- PROGRESS / GOALS / INSIGHTS -->
+  <div class="page" id="pageProgress"><div id="progressRoot"></div></div>
+
   <!-- PROFILE (modal-like page) -->
   <div class="page" id="pageProfile">
     <div class="profile-header">
@@ -673,7 +730,10 @@
   <!-- BOTTOM NAV -->
   <button class="ai-fab" id="aiFab" title="Open AI Tutor" onclick="aiFabGo()">🤖</button>
   <div class="bottom-nav">
-    <button class="nav-item active" onclick="showPage('pageNotes',this)">
+    <button class="nav-item active" onclick="showPage('pageToday',this)">
+      <span class="nav-icon">🏠</span>Today
+    </button>
+    <button class="nav-item" onclick="showPage('pageNotes',this)">
       <span class="nav-icon">📓</span>Notes
     </button>
     <button class="nav-item" onclick="showPage('pageTimetable',this)">
@@ -690,6 +750,9 @@
     </button>
     <button class="nav-item" onclick="showPage('pageAwards',this)">
       <span class="nav-icon">🏆</span>Awards
+    </button>
+    <button class="nav-item" onclick="showPage('pageProgress',this)">
+      <span class="nav-icon">📊</span>Progress
     </button>
     <button class="nav-item" onclick="showPage('pageHomework',this)">
       <span class="nav-icon">📝</span>Homework
@@ -1241,7 +1304,7 @@ async function migrateLegacyFiles() {
 }
 
 function showAuth() { document.getElementById('authScreen').style.display='flex'; document.getElementById('app').style.display='none'; document.getElementById('suspendScreen').style.display='none'; }
-function showApp() { document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='flex'; document.getElementById('suspendScreen').style.display='none'; renderTopbar(); renderNotes(); renderHomework(); renderRoomTab(); renderFriends(); renderAnnouncements(); try { initGamification(); } catch (e) {} }
+function showApp() { document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='flex'; document.getElementById('suspendScreen').style.display='none'; themeApply(); renderTopbar(); renderToday(); renderNotes(); renderHomework(); renderRoomTab(); renderFriends(); renderAnnouncements(); try { initGamification(); } catch (e) {} }
 function showSuspended() { document.getElementById('authScreen').style.display='none'; document.getElementById('app').style.display='none'; document.getElementById('suspendScreen').style.display='flex'; }
 
 // ===== AUTH =====
@@ -1564,6 +1627,8 @@ function showPage(id, btn) {
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (id === 'pageToday') renderToday();
+  if (id === 'pageProgress') renderProgress();
   if (id === 'pageNotes') renderNotes();
   if (id === 'pageQP') renderQP();
   if (id === 'pageSeating') renderRoomTab();
@@ -1650,7 +1715,7 @@ function switchSubjectKind(kind, subject, btn) {
   setSubj(kind, subject);
   openFolderCtx = null;
   document.querySelectorAll('#' + tabsId(kind) + ' .subject-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
   renderSection(kind);
 }
 
@@ -2516,7 +2581,7 @@ async function toggleHW(id) {
   } catch(e) {}
   const hw = storeGet('hw_' + currentUser.username) || [];
   const item = hw.find(h => h.id === id);
-  if (item) { item.done = !item.done; storeSet('hw_' + currentUser.username, hw); renderHomework(); }
+  if (item) { item.done = !item.done; storeSet('hw_' + currentUser.username, hw); try { dailyBump('hw', item.done ? 1 : -1); } catch(e) {} try { renderToday(); } catch(e) {} renderHomework(); }
 }
 function deleteHW(id) {
   try { sbDeleteHomework(id); } catch(e) {}
@@ -3149,6 +3214,7 @@ function studyGrade(g) {
     else { c.box = Math.min(5, (c.box || 1) + (g === 'easy' ? 2 : 1)); c.due = Date.now() + BOX_DAYS[c.box] * DAY; c.ok = (c.ok || 0) + 1; r.ok++; }
     sSet('cards', cards);
   }
+  try { dailyBump('cards', 1); } catch(e) {}
   r.i++; r.show = false; studyReviewUI();
 }
 function studyQuizUI() {
@@ -4702,7 +4768,14 @@ const LIBRARY_CATALOG = [
   ['tao-te-ching', 'Tao Te Ching', 'Laozi', 'philosophy', '☯️', 'Eighty-one short chapters on simplicity and balance.', 'https://www.gutenberg.org/ebooks/216', 'Beginner', 120],
   ['on-liberty', 'On Liberty', 'John Stuart Mill', 'philosophy', '🕊️', 'The classic argument for freedom of thought and expression.', 'https://www.gutenberg.org/ebooks/349', 'Advanced', 300],
   ['openstax-american-gov', 'American Government 3e', 'OpenStax', 'history', '🏛️', 'How US institutions work, from the Constitution to elections.', 'https://openstax.org/details/books/american-government-3e', 'Intermediate', 1800],
-  ['openstax-organic-chem', 'Organic Chemistry', 'OpenStax', 'science', '🧪', 'Structures, reactions and mechanisms with worked problems.', 'https://openstax.org/details/books/organic-chemistry', 'Advanced', 2400]
+  ['openstax-organic-chem', 'Organic Chemistry', 'OpenStax', 'science', '🧪', 'Structures, reactions and mechanisms with worked problems.', 'https://openstax.org/details/books/organic-chemistry', 'Advanced', 2400],
+  ['great-expectations', 'Great Expectations', 'Charles Dickens', 'classic', '🕯️', 'Pip, Miss Havisham and a story about class, hope and growing up.', 'https://www.gutenberg.org/ebooks/1400', 'Intermediate', 720],
+  ['three-musketeers', 'The Three Musketeers', 'Alexandre Dumas', 'fiction', '⚔️', 'All for one, one for all — swords, friendship and intrigue.', 'https://www.gutenberg.org/ebooks/1257', 'Intermediate', 720],
+  ['metamorphosis', 'The Metamorphosis', 'Franz Kafka', 'classic', '🪲', 'A short, strange, unforgettable story about work and family.', 'https://www.gutenberg.org/ebooks/26298', 'Intermediate', 120],
+  ['ulysses', 'Ulysses', 'James Joyce', 'classic', '🇮🇪', 'One day in Dublin, told in a dozen brilliant experimental styles.', 'https://www.gutenberg.org/ebooks/4300', 'Advanced', 1200],
+  ['mit-ocw-catalog', 'MIT OpenCourseWare — every course', 'MIT', 'exam', '🎓', 'Thousands of free lectures, notes and exams from every subject.', 'https://ocw.mit.edu/', 'All levels', 3000],
+  ['wikibooks', 'Wikibooks — open textbooks', 'Wikimedia', 'exam', '📖', 'Community-written textbooks you can read, edit and download.', 'https://en.wikibooks.org/wiki/Main_Page', 'All levels', 1800],
+  ['nasa-earth', 'NASA Earth Observatory', 'NASA', 'science', '🌎', 'Real satellite imagery and clear explanations of our planet.', 'https://science.nasa.gov/earth/earth-observatory/', 'All levels', 900]
 ].map(b => ({ id: b[0], title: b[1], author: b[2], cat: b[3], emoji: b[4], desc: b[5], url: b[6], level: b[7], mins: b[8] }));
 
 const LIB_BOOKS_BY_ID = new Map(LIBRARY_CATALOG.map(b => [b.id, b]));
@@ -4721,6 +4794,8 @@ function libPdfUrl(b) {
 let libCustomCache = [];
 let libCat = 'all';
 let libQuery = '';
+let libView = 'all';   // all | saved | reading
+let libSort = 'recent'; // recent | title
 
 function libProgress() {
   const p = storeGet('lib_' + currentUser.username);
@@ -4789,6 +4864,11 @@ function drawLibrary() {
   const cats = LIB_CATS.concat(extraCats);
   const pills = cats.map(c => `<button class="pill ${libCat === c[0] ? 'selected' : ''}" onclick="libSetCat('${c[0].replace(/'/g, "\\'")}')">${c[1]}</button>`).join('');
   const isAdmin = currentUser.role === 'admin';
+  const recentIds = Object.keys(p.read || {}).slice(-4).reverse();
+  const shelf = recentIds.length ? `<div class="lib-shelf">${recentIds.map(id => {
+    const b = books.find(x => x.id === id);
+    return b ? `<div class="shelf-book" onclick="libOpen('${escapeHtml(id)}')"><div style="font-size:1.5rem;">${b.emoji || '📘'}</div><b>${escapeHtml(b.title)}</b><span style="font-size:.6rem;color:var(--muted);">continue</span></div>` : '';
+  }).join('')}</div>` : '';
   root.innerHTML = `
     <div class="lib-stats">
       <div class="lib-stat"><b>${books.length}</b><span>books &amp; courses</span></div>
@@ -4797,6 +4877,13 @@ function drawLibrary() {
     </div>
     <a href="/pdfs" target="_blank" rel="noopener" class="btn btn-ghost w-full" style="margin-bottom:12px;display:block;text-align:center;">📄 All direct PDF links — one page, no searching</a>
     <div class="search-bar"><span>🔍</span><input id="libSearch" placeholder="Search by title, author or topic…" value="${escapeHtml(libQuery)}" oninput="libSearchChanged(this.value)"></div>
+    ${shelf ? `<div style="font-size:.78rem;font-weight:700;margin:12px 0 6px;">📖 Continue reading</div>${shelf}` : ''}
+    <div class="view-pills">
+      <button class="pill ${libView === 'all' ? 'selected' : ''}" onclick="libSetView('all')">✨ All</button>
+      <button class="pill ${libView === 'saved' ? 'selected' : ''}" onclick="libSetView('saved')">★ Saved (${savedN})</button>
+      <button class="pill ${libView === 'reading' ? 'selected' : ''}" onclick="libSetView('reading')">📖 Reading (${readN})</button>
+      <button class="pill" onclick="libToggleSort()">↕ ${libSort === 'recent' ? 'A–Z' : 'Recent'}</button>
+    </div>
     <div class="pill-row" id="libCats">${pills}</div>
     ${isAdmin ? `<div class="card" style="padding:12px;"><div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="document.getElementById('libAddBox').style.display=document.getElementById('libAddBox').style.display==='none'?'block':'none';">
         <div style="font-weight:700;color:var(--accent3);font-size:.85rem;">🛠️ Add a book (admin)</div><span style="color:var(--muted);">＋</span></div>
@@ -4814,6 +4901,14 @@ function drawLibrary() {
 }
 function libSetCat(c) { libCat = c; drawLibrary(); }
 function libSearchChanged(v) { libQuery = v; drawLibGrid(); }
+function libSetView(v) { libView = v; drawLibrary(); }
+function libToggleSort() { libSort = libSort === 'recent' ? 'title' : 'recent'; drawLibrary(); }
+function libFinish(id) {
+  const p = libProgress(); p.finished = p.finished || {};
+  if (p.finished[id]) { delete p.finished[id]; showToast('Removed from finished books'); }
+  else { p.finished[id] = Date.now(); p.read = p.read || {}; if (!p.read[id]) p.read[id] = Date.now(); try { dailyBump('books', 1); } catch (e) {} showToast('🎉 Book finished — nice work!'); }
+  libSaveProgress(p); libSync(id, p.finished[id] ? 'finished' : null); drawLibrary();
+}
 function drawLibGrid() {
   const grid = document.getElementById('libGrid');
   if (!grid) return;
@@ -4821,10 +4916,15 @@ function drawLibGrid() {
   const q = libQuery.trim().toLowerCase();
   let books = libAllBooks().filter(b => {
     if (libCat !== 'all' && b.cat !== libCat) return false;
+    if (libView === 'saved' && !(p.saved || {})[b.id]) return false;
+    if (libView === 'reading' && !(p.read || {})[b.id]) return false;
     if (!q) return true;
     return (b.title + ' ' + b.author + ' ' + b.desc + ' ' + b.cat).toLowerCase().includes(q);
   });
-  if (!books.length) { grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No books match that search.</p></div>`; return; }
+  books = libSort === 'title'
+    ? books.slice().sort((a, b) => String(a.title).localeCompare(String(b.title)))
+    : books.slice().sort((a, b) => ((p.read || {})[b.id] || 0) - ((p.read || {})[a.id] || 0));
+  if (!books.length) { grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No books here yet. Try another view or search.</p></div>`; return; }
   grid.innerHTML = '<div class="lib-grid">' + books.map(b => {
     const isRead = !!(p.read || {})[b.id], isSaved = !!(p.saved || {})[b.id];
     return `<div class="lib-book">
@@ -4838,6 +4938,7 @@ function drawLibGrid() {
         <div class="lib-actions">
           <button class="lib-open" onclick="libOpen('${b.id}')">Open</button>
           ${libPdfUrl(b) ? `<a class="lib-pdf" href="${escapeHtml(libPdfUrl(b))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 PDF</a>` : ''}
+          <button class="lib-open" onclick="libFinish('${b.id}')" title="Mark as finished">${(p.finished || {})[b.id] ? '✅' : '▫️'}</button>
           <button class="lib-save ${isSaved ? 'on' : ''}" onclick="libToggleSave('${b.id}')">${isSaved ? '★' : '☆'}</button>
           ${b.custom && currentUser.role === 'admin' ? `<button class="lib-save" style="background:rgba(239,68,68,.15);color:#f87171;" onclick="libDeleteBook('${b.id}')">🗑</button>` : ''}
         </div>
@@ -4853,7 +4954,7 @@ function libOpen(id) {
   if (!b) return;
   const p = libProgress();
   p.read = p.read || {};
-  if (!p.read[id]) { p.read[id] = Date.now(); libSaveProgress(p); libSync(id, 'reading'); }
+  if (!p.read[id]) { p.read[id] = Date.now(); libSaveProgress(p); libSync(id, 'reading'); try { dailyBump('books', 1); } catch(e) {} }
   try { gamifyTick('library'); } catch (e) {}
   window.open(b.url, '_blank', 'noopener');
   drawLibGrid();
@@ -4906,8 +5007,51 @@ const VIDEO_PICKS = [
   { id: 'pick-ted', title: 'TED-Ed — short lessons worth sharing', author: 'TED-Ed', cat: 'All subjects', emoji: '💡', url: 'https://www.youtube.com/@TEDEd', desc: 'Animated lessons on science, history, language and study skills.' },
   { id: 'pick-natgeo', title: 'National Geographic — the living planet', author: 'National Geographic', cat: 'Geography', emoji: '🦁', url: 'https://www.youtube.com/@NatGeo', desc: 'Wildlife, geography and climate documentaries.' }
 ];
+// Curated learning paths turn a pile of links into an ordered course.
+const VIDEO_PATHS = [
+  { id: 'maths', icon: '➗', title: 'Maths from zero to confident', desc: 'Numbers → algebra → calculus, in the right order.',
+    steps: [['pick-khan', 'Build the basics'], ['pick-3b1b', 'See the intuition'], ['pick-veritasium', 'Watch maths meet physics']] },
+  { id: 'science', icon: '🔬', title: 'Science that makes sense', desc: 'Physics, biology and the planet — visually explained.',
+    steps: [['pick-veritasium', 'Everyday physics'], ['pick-kurzgesagt', 'Big ideas in animation'], ['pick-crash', 'CrashCourse science'], ['pick-natgeo', 'The living planet']] },
+  { id: 'exam', icon: '🎯', title: 'Exam-smart study skills', desc: 'Learn how to learn, then revise with purpose.',
+    steps: [['pick-ted', 'Think better'], ['pick-crash', 'Fast subject overviews'], ['pick-mit', 'Go deeper when ready']] },
+  { id: 'cs', icon: '💻', title: 'Computer science starter', desc: 'From intuition to real university lectures.',
+    steps: [['pick-3b1b', 'Linear algebra for ML'], ['pick-khan', 'Computing fundamentals'], ['pick-mit', 'MIT CS lectures']] }
+];
 let currentVideoTab = 'watch';
 let videoCache = new Map();
+let vidQuery = '';
+let vidLaterView = false;
+
+function vidSaved() { if (!currentUser) return {}; const s = storeGet('vidsave_' + currentUser.username); return s && typeof s === 'object' ? s : {}; }
+function vidToggleSave(id) {
+  const s = vidSaved();
+  if (s[id]) delete s[id]; else s[id] = Date.now();
+  storeSet('vidsave_' + currentUser.username, s);
+  try { renderVideoTab(); } catch (e) {}
+  showToast(s[id] ? '★ Added to Watch later' : 'Removed from Watch later');
+}
+function vidPathProgress() { const p = storeGet('vpath_' + currentUser.username); return p && typeof p === 'object' ? p : {}; }
+function vidPathToggle(pathId, step) {
+  const p = vidPathProgress(), k = pathId + ':' + step;
+  if (p[k]) delete p[k]; else p[k] = Date.now();
+  storeSet('vpath_' + currentUser.username, p);
+  vidPathOpen(pathId);
+}
+function vidPathOpen(id) {
+  const path = VIDEO_PATHS.find(x => x.id === id); if (!path) return;
+  const done = vidPathProgress();
+  openModal(`<div class="modal-title">${path.icon} ${escapeHtml(path.title)}</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">${escapeHtml(path.desc)} · ${path.steps.length} steps</div>
+    ${path.steps.map((s, i) => {
+      const v = videoCache.get(s[0]) || VIDEO_PICKS.find(x => x.id === s[0]); if (!v) return '';
+      const k = id + ':' + i;
+      return `<div class="path-step" onclick="vidPathToggle('${id}',${i})"><span style="font-size:1.1rem;">${done[k] ? '✅' : '⬜'}</span><div style="flex:1;"><b>${escapeHtml(s[1])}</b><br><span style="font-size:.7rem;color:var(--muted);">${escapeHtml(v.title)}</span></div><button class="ai-mini-btn" onclick="event.stopPropagation();watchVideo('${v.id}')">▶</button></div>`;
+    }).join('')}
+    <button class="btn btn-ghost w-full mt-12" onclick="closeModalDirect()">Close</button>`);
+}
+function vidQueryChanged(v) { vidQuery = v; renderVideoWatch(); }
+function vidLaterSet(v) { vidLaterView = v; renderVideoWatch(); }
 
 function videoTab(t) {
   currentVideoTab = t;
@@ -4950,16 +5094,33 @@ async function renderVideoWatch() {
   local.forEach(v => { if (!rows.some(r => r.id === v.id)) rows.push(v); });
   rows.forEach(r => videoCache.set(r.id, r));
   VIDEO_PICKS.forEach(p => videoCache.set(p.id, p));
-  const community = rows.map(v => videoCard(v, false)).join('');
-  const picks = VIDEO_PICKS.map(v => videoCard(v, true)).join('');
+  const saved = vidSaved();
+  const q = vidQuery.trim().toLowerCase();
+  const match = v => (!q || ((v.title || '') + ' ' + (v.desc || v.description || '') + ' ' + (v.category || v.cat || '')).toLowerCase().includes(q)) && (!vidLaterView || !!saved[v.id]);
+  const communityRows = rows.filter(match), pickRows = VIDEO_PICKS.filter(match);
+  const community = communityRows.map(v => videoCard(v, false)).join('');
+  const picks = pickRows.map(v => videoCard(v, true)).join('');
+  const laterIds = Array.from(new Set(rows.concat(VIDEO_PICKS).filter(v => saved[v.id]).map(v => v.id)));
+  const later = laterIds.map(id => videoCache.get(id)).filter(Boolean);
+  const paths = VIDEO_PATHS.map(p => `<div class="vid-path" onclick="vidPathOpen('${p.id}')">
+    <div style="display:flex;gap:10px;align-items:center;"><span style="font-size:1.6rem;">${p.icon}</span>
+      <div style="flex:1;"><b>${escapeHtml(p.title)}</b><div style="font-size:.72rem;color:var(--muted);margin-top:2px;">${escapeHtml(p.desc)} · ${p.steps.length} steps</div></div>
+      <span style="color:var(--accent);">›</span></div></div>`).join('');
   root.innerHTML = `
     <div class="card" style="background:linear-gradient(140deg,rgba(0,245,200,.1),rgba(124,58,237,.12));border-color:rgba(0,245,200,.25);">
       <div style="font-weight:700;font-size:.95rem;margin-bottom:3px;">🎓 Only useful videos, checked by a human</div>
       <div style="font-size:.76rem;color:var(--muted);line-height:1.5;">Every student upload is reviewed by an admin before it appears here. No spam, no random clips — just explanations that help you learn.</div>
     </div>
-    ${community ? `<div style="font-weight:700;font-size:.86rem;margin:4px 0 10px;">✅ Approved by StudyNest</div>${community}` : ''}
-    <div style="font-weight:700;font-size:.86rem;margin:${community ? '16px' : '4px'} 0 10px;">📺 StudyNest picks</div>
-    ${picks}
+    <div class="search-bar" style="margin-top:12px;"><span>🔍</span><input id="vidSearch" placeholder="Search videos by topic…" value="${escapeHtml(vidQuery)}" oninput="vidQueryChanged(this.value)"></div>
+    <div class="view-pills" style="margin-top:8px;">
+      <button class="pill ${!vidLaterView ? 'selected' : ''}" onclick="vidLaterSet(false)">▶️ All videos</button>
+      <button class="pill ${vidLaterView ? 'selected' : ''}" onclick="vidLaterSet(true)">★ Watch later (${Object.keys(saved).length})</button>
+    </div>
+    ${!q && !vidLaterView ? `<div style="font-weight:700;font-size:.86rem;margin:14px 0 8px;">🧭 Learning paths</div>${paths}` : ''}
+    ${community ? `<div style="font-weight:700;font-size:.86rem;margin:16px 0 10px;">✅ Approved by StudyNest</div>${community}` : ''}
+    ${picks ? `<div style="font-weight:700;font-size:.86rem;margin:16px 0 10px;">📺 StudyNest picks</div>${picks}` : ''}
+    ${!community && !picks ? `<div class="empty-state"><div class="empty-icon">🔍</div><p>No videos match that search.</p></div>` : ''}
+    ${later.length && !q && !vidLaterView ? `<div style="font-weight:700;font-size:.86rem;margin:16px 0 10px;">★ Watch later</div>${later.map(v => videoCard(v, false)).join('')}` : ''}
     <button class="btn btn-accent w-full mt-12" onclick="videoTab('submit')">⬆️ Share a video with the class</button>`;
 }
 function videoCard(v, isPick) {
@@ -4973,6 +5134,9 @@ function videoCard(v, isPick) {
       <div class="vid-title">${escapeHtml(v.title || 'Untitled video')}</div>
       <div class="vid-meta"><span>${meta}</span>${status}</div>
       <div style="font-size:.72rem;color:var(--muted);margin-top:6px;line-height:1.4;">${escapeHtml(v.desc || v.description || '')}</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:7px;">
+        <button class="ai-mini-btn" onclick="event.stopPropagation();vidToggleSave('${v.id}')" title="Save for later">${vidSaved()[v.id] ? '★ Saved' : '☆ Later'}</button>
+      </div>
     </div>
   </div>`;
 }
@@ -4984,6 +5148,7 @@ function watchVideo(id) {
   const stats = storeGet('vstats_' + currentUser.username) || { watch: 0, submit: 0, approved: 0 };
   stats.watch = (stats.watch || 0) + 1;
   storeSet('vstats_' + currentUser.username, stats);
+  try { dailyBump('video', 1); } catch(e) {}
   try { gamifyTick('video'); } catch (e) {}
   if (isFile) {
     openModal(`<div class="modal-title">🎬 ${escapeHtml(v.title || 'Video')}</div>
@@ -5960,6 +6125,232 @@ function sayHi(username) {
   showPage('pageFriends', document.querySelector('.nav-item[onclick*="pageFriends"]'));
   setTimeout(() => { try { openChat(username); } catch (e) { showToast('Open Chats to message them.'); } }, 200);
 }
+
+// ===== TODAY · GOALS · PROGRESS · SEARCH · THEME =====
+// Everything here is per-account: the keys go through storeSet(), so the same
+// login sees the same goals, theme and activity on every device.
+
+function themeGet() { return (currentUser && storeGet('theme_' + currentUser.username) === 'light') ? 'light' : 'dark'; }
+function themeApply() {
+  const t = themeGet();
+  document.body.setAttribute('data-theme', t);
+  const b = document.getElementById('themeBtn'); if (b) b.textContent = t === 'light' ? '☀️' : '🌙';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'light' ? '#f3f6fb' : '#0f0f1a';
+}
+function themeToggle() {
+  if (!currentUser) return;
+  storeSet('theme_' + currentUser.username, themeGet() === 'dark' ? 'light' : 'dark');
+  themeApply();
+  showToast(themeGet() === 'light' ? '☀️ Light mode on' : '🌙 Dark mode on');
+}
+
+function dailyGet() {
+  if (!currentUser) return {};
+  const d = storeGet('daily_' + currentUser.username);
+  return d && typeof d === 'object' ? d : {};
+}
+function dailyToday() { return dailyGet()[dstr()] || {}; }
+function dailyBump(kind, amount) {
+  if (!currentUser) return;
+  const d = dailyGet(), day = dstr();
+  d[day] = d[day] || {};
+  d[day][kind] = Math.max(0, (Number(d[day][kind]) || 0) + (Number(amount) || 0));
+  const keys = Object.keys(d).sort();
+  while (keys.length > 60) delete d[keys.shift()];
+  storeSet('daily_' + currentUser.username, d);
+}
+
+const GOAL_DEFS = [
+  { id: 'focus', icon: '⏱️', label: 'Focus', unit: 'min', def: 60 },
+  { id: 'hw', icon: '✅', label: 'Tasks', unit: 'done', def: 3 },
+  { id: 'cards', icon: '🃏', label: 'Cards', unit: 'reviewed', def: 10 },
+  { id: 'books', icon: '📚', label: 'Books', unit: 'opened', def: 1 },
+  { id: 'video', icon: '🎬', label: 'Videos', unit: 'watched', def: 1 }
+];
+function goalsGet() {
+  if (!currentUser) return {};
+  const g = storeGet('goals_' + currentUser.username);
+  return g && typeof g === 'object' ? g : {};
+}
+function goalTarget(id) {
+  const def = GOAL_DEFS.find(g => g.id === id) || GOAL_DEFS[0];
+  const v = Number(goalsGet()[id]);
+  return v > 0 ? v : def.def;
+}
+function goalValue(id) { return Number(id === 'focus' ? (focusDays()[dstr()] || 0) : (dailyToday()[id] || 0)); }
+function goalSet(id, v) {
+  if (!currentUser) return;
+  const g = goalsGet(); g[id] = Math.max(1, Math.min(999, parseInt(v, 10) || 1));
+  storeSet('goals_' + currentUser.username, g);
+  try { renderToday(); } catch (e) {}
+  try { renderProgress(); } catch (e) {}
+  showToast('Daily goal saved ✓');
+}
+function nxRing(value, target, label) {
+  const pct = target ? Math.max(0, Math.min(100, Math.round(value / target * 100))) : 0;
+  return `<div class="today-ring"><div class="ring" style="background:conic-gradient(var(--accent) ${pct}%, var(--border) 0);position:relative;">
+    <div style="position:absolute;inset:5px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <b>${pct}%</b><span>${label}</span></div></div>
+    <div style="font-size:.65rem;color:var(--muted);">${value} / ${target}</div></div>`;
+}
+
+function renderToday() {
+  const root = document.getElementById('todayRoot');
+  if (!root || !currentUser) return;
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const name = String(currentUser.name || currentUser.username || 'friend').split(' ')[0];
+  const st = streakGet(), lv = levelInfo();
+  const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const plan = sGet('plan', { examDate: '', done: {} });
+  const left = plan.examDate ? Math.ceil((new Date(plan.examDate + 'T00:00:00') - new Date(dstr() + 'T00:00:00')) / DAY) : null;
+  const hw = (storeGet('hw_' + currentUser.username) || []).filter(x => !x.done);
+  const blocks = studyPlanFor(studyEdu(), new Date(), left).slice(0, 3);
+  const readIds = Object.keys(libProgress().read || {});
+  const recent = readIds.slice(-3).reverse().map(id => libAllBooks().find(b => b.id === id)).filter(Boolean);
+  root.innerHTML = `
+    <div class="today-hero">
+      <div style="font-size:.72rem;color:var(--muted);">${dateLabel}</div>
+      <h2>${greet}, ${escapeHtml(name)} 👋</h2>
+      <div class="today-meta"><span class="today-pill">🔥 ${st.current || 0} day streak</span><span class="today-pill">⭐ Level ${lv.level}</span><span class="today-pill">${lv.xp} XP</span></div>
+    </div>
+    <div class="today-rings">
+      ${nxRing(goalValue('focus'), goalTarget('focus'), 'FOCUS')}
+      ${nxRing(goalValue('hw'), goalTarget('hw'), 'TASKS')}
+      ${nxRing(goalValue('cards'), goalTarget('cards'), 'CARDS')}
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="today-card-title"><span>🎯 Today's goals</span><button class="ai-mini-btn" onclick="showPage('pageProgress',document.querySelector('.nav-item[onclick*=&quot;pageProgress&quot;]'))">Edit →</button></div>
+      <div style="font-size:.72rem;color:var(--muted);">Small steps every day beat cramming. Set your own targets in Progress.</div>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="today-card-title"><span>📅 Exam countdown</span><button class="ai-mini-btn" onclick="showPage('pageStudy',document.querySelector('.nav-item[onclick*=&quot;pageStudy&quot;]'))">Plan →</button></div>
+      ${left == null ? '<div style="font-size:.8rem;color:var(--muted);">Set your exam date once in Study → Plan and it will count down here.</div>'
+        : `<div style="font-size:1.5rem;font-weight:800;color:var(--accent);">${left > 0 ? left : left === 0 ? 'Today!' : 'Done'}</div><div style="font-size:.75rem;color:var(--muted);">${escapeHtml(plan.examDate)} · days remaining</div>`}
+    </div>
+    ${hw.length ? `<div class="card" style="margin-bottom:12px;"><div class="today-card-title"><span>✅ To do today</span><button class="ai-mini-btn" onclick="showPage('pageHomework',document.querySelector('.nav-item[onclick*=&quot;pageHomework&quot;]'))">All →</button></div>
+      ${hw.slice(0, 4).map(x => `<div class="today-row"><div class="today-check" onclick="todayHW(${x.id})"></div><div style="flex:1;">${escapeHtml(x.text)}</div><span style="font-size:.66rem;color:var(--muted);">${subjEmoji[x.subj] || '📌'}</span></div>`).join('')}</div>` : ''}
+    ${blocks.length ? `<div class="card" style="margin-bottom:12px;"><div class="today-card-title"><span>🧠 Study plan</span><button class="ai-mini-btn" onclick="showPage('pageStudy',document.querySelector('.nav-item[onclick*=&quot;pageStudy&quot;]'))">Open →</button></div>
+      ${blocks.map(b => `<div class="today-row"><span>⬜</span><div style="flex:1;"><b>${escapeHtml(b.subj)}</b> · ${b.min} min<br><span style="font-size:.72rem;color:var(--muted);">${escapeHtml(b.task)}</span></div></div>`).join('')}</div>` : ''}
+    <div class="quick-grid" style="margin-bottom:12px;">
+      <div class="quick-btn" onclick="todayFocus()"><b>⏱️</b>Focus</div>
+      <div class="quick-btn" onclick="showPage('pageNotes',document.querySelector('.nav-item[onclick*=&quot;pageNotes&quot;]'))"><b>📓</b>Notes</div>
+      <div class="quick-btn" onclick="showPage('pageLibrary',document.querySelector('.nav-item[onclick*=&quot;pageLibrary&quot;]'))"><b>📚</b>Library</div>
+      <div class="quick-btn" onclick="showPage('pageAI',document.querySelector('.nav-item[onclick*=&quot;pageAI&quot;]'))"><b>🤖</b>Ask AI</div>
+    </div>
+    ${recent.length ? `<div class="card" style="margin-bottom:12px;"><div class="today-card-title"><span>📖 Continue reading</span></div><div class="lib-shelf">${recent.map(b => `<div class="shelf-book" onclick="libOpen('${escapeHtml(b.id)}')"><div style="font-size:1.4rem;">${b.emoji || '📘'}</div><b>${escapeHtml(b.title)}</b></div>`).join('')}</div></div>` : ''}
+    <div style="text-align:center;font-size:.65rem;color:var(--muted);margin-bottom:80px;">Your day, your pace — everything syncs to your account.</div>`;
+}
+function todayHW(id) { try { toggleHW(id); } catch (e) { showToast('Could not update that task.'); } }
+function todayFocus() {
+  showPage('pageSeating', document.querySelector('.nav-item[onclick*="pageSeating"]'));
+  try { roomTab('focus'); } catch (e) {}
+}
+
+function renderProgress() {
+  const root = document.getElementById('progressRoot');
+  if (!root || !currentUser) return;
+  const s = gamifyStats(), lv = levelInfo(), st = streakGet();
+  const days = focusDays();
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(Date.now() - (6 - i) * DAY), k = dstr(d);
+    return { k, m: Number(days[k] || 0), label: ['S', 'M', 'T', 'W', 'T', 'F', 'S'][d.getDay()] };
+  });
+  const max = Math.max(30, ...week.map(x => x.m));
+  const month = Array.from({ length: 28 }, (_, i) => {
+    const k = dstr(new Date(Date.now() - (27 - i) * DAY)), m = Number(days[k] || 0);
+    const bg = m === 0 ? 'var(--border)' : m < 25 ? 'rgba(0,245,200,.35)' : m < 60 ? 'rgba(0,245,200,.65)' : 'var(--accent)';
+    return `<div class="heat" title="${k}: ${m} min" style="background:${bg}"></div>`;
+  }).join('');
+  const owned = badgeOwned();
+  const next = BADGE_DEFS.filter(b => !owned.has(b.id)).sort((a, b) => a.target - b.target).slice(0, 3);
+  root.innerHTML = `
+    <div class="section-title">📊 Progress</div>
+    <div class="card" style="background:linear-gradient(140deg,rgba(0,245,200,.12),rgba(124,58,237,.16));margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-size:.75rem;color:var(--muted);">Your level</div><div style="font-size:1.7rem;font-weight:800;">⭐ ${lv.level}</div></div>
+        <div style="text-align:right;"><div style="font-size:.75rem;color:var(--muted);">Total XP</div><div style="font-size:1.2rem;font-weight:700;color:var(--accent);">${lv.xp}</div></div></div>
+      <div class="goal-track" style="margin-top:10px;"><div class="goal-fill" style="width:${lv.pct}%"></div></div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:4px;">${lv.pct}% to level ${lv.level + 1}</div>
+    </div>
+    <div class="progress-stats" style="margin-bottom:12px;">
+      <div class="progress-stat"><b>${st.best || 0}</b><span>Best streak</span></div>
+      <div class="progress-stat"><b>${Math.round(focusTotalMinutes() / 6) / 10}h</b><span>Focus time</span></div>
+      <div class="progress-stat"><b>${s.notes}</b><span>Notes</span></div>
+      <div class="progress-stat"><b>${s.hw}</b><span>Tasks done</span></div>
+      <div class="progress-stat"><b>${s.library}</b><span>Books</span></div>
+      <div class="progress-stat"><b>${owned.size}</b><span>Badges</span></div>
+    </div>
+    <div class="card" style="margin-bottom:12px;"><div class="today-card-title"><span>⏱️ Focus this week</span><span style="font-size:.72rem;color:var(--muted);">${week.reduce((a, x) => a + x.m, 0)} min</span></div>
+      <div class="bar-chart">${week.map(x => `<div class="bar-col"><div class="bar" style="height:${Math.max(3, Math.round(x.m / max * 72))}px"></div>${x.label}</div>`).join('')}</div></div>
+    <div class="card" style="margin-bottom:12px;"><div class="today-card-title"><span>🔥 Last 28 days</span><span style="font-size:.7rem;color:var(--muted);">${Object.keys(days).length} active days</span></div>
+      <div class="heat-grid">${month}</div>
+      <div style="display:flex;gap:6px;align-items:center;font-size:.62rem;color:var(--muted);margin-top:8px;">Less
+        <span class="heat" style="width:11px;height:11px;background:var(--border);"></span><span class="heat" style="width:11px;height:11px;background:rgba(0,245,200,.35);"></span><span class="heat" style="width:11px;height:11px;background:rgba(0,245,200,.65);"></span><span class="heat" style="width:11px;height:11px;background:var(--accent);"></span> More</div></div>
+    <div class="card" style="margin-bottom:12px;"><div class="today-card-title"><span>🎯 Daily goals</span><span style="font-size:.7rem;color:var(--muted);">resets each day</span></div>
+      ${GOAL_DEFS.map(g => {
+        const v = goalValue(g.id), t = goalTarget(g.id), p = Math.min(100, Math.round(v / t * 100));
+        return `<div class="goal-line"><span style="width:70px;font-size:.76rem;">${g.icon} ${g.label}</span><div class="goal-track"><div class="goal-fill" style="width:${p}%"></div></div><span style="font-size:.68rem;color:var(--muted);">${v}/${t}</span><input type="number" min="1" max="999" value="${t}" onchange="goalSet('${g.id}',this.value)" aria-label="${g.label} target"></div>`;
+      }).join('')}</div>
+    <div class="card" style="margin-bottom:80px;"><div class="today-card-title"><span>🏅 Almost there</span><button class="ai-mini-btn" onclick="showPage('pageAwards',document.querySelector('.nav-item[onclick*=&quot;pageAwards&quot;]'))">All →</button></div>
+      ${next.length ? next.map(b => `<div class="today-row"><span style="font-size:1.1rem;">${b.groupIcon}</span><div style="flex:1;">${escapeHtml(b.name)}<br><span style="font-size:.7rem;color:var(--muted);">${escapeHtml(b.desc)}</span></div><span style="font-size:.68rem;color:var(--muted);">${s[b.stat] || 0}/${b.target}</span></div>`).join('') : '<div style="font-size:.8rem;color:var(--muted);">You have earned every badge. Incredible.</div>'}
+    </div>`;
+}
+
+// ---- Global search / command palette ----
+function searchOpen() {
+  if (!currentUser) return;
+  openModal(`<div class="modal-title">🔍 Search everything</div>
+    <input class="inp" id="globalSearchInput" placeholder="Notes, homework, books, videos, pages…" autocomplete="off" oninput="searchRender()">
+    <div style="font-size:.66rem;color:var(--muted);margin:6px 0 4px;">Tip: press Ctrl / ⌘ + K from anywhere</div>
+    <div id="searchResults" style="max-height:52vh;overflow:auto;"></div>`);
+  const el = document.getElementById('globalSearchInput'); if (el) el.focus();
+  searchRender();
+}
+function searchCatalog() {
+  const items = [];
+  [['Today', 'pageToday', '🏠'], ['Notes', 'pageNotes', '📓'], ['Schedule', 'pageTimetable', '🗓️'],
+   ['Study', 'pageStudy', '🎯'], ['Library', 'pageLibrary', '📚'], ['Videos', 'pageVideos', '🎬'],
+   ['Awards', 'pageAwards', '🏆'], ['Progress', 'pageProgress', '📊'], ['Homework', 'pageHomework', '📝'],
+   ['Study Room', 'pageSeating', '🪑'], ['Friends', 'pageFriends', '👥'], ['AI Tutor', 'pageAI', '🤖'],
+   ['News', 'pageAnnounce', '📢'], ['Question Papers', 'pageQP', '🗞️']]
+    .forEach(p => items.push({ kind: 'Page', title: p[0], icon: p[2], page: p[1] }));
+  (storeGet('hw_' + currentUser.username) || []).forEach(x =>
+    items.push({ kind: 'Homework', title: x.text, icon: subjEmoji[x.subj] || '✅', page: 'pageHomework' }));
+  ['chemistry', 'physics', 'maths', 'english'].forEach(sub => getFolders('notes', sub).forEach(f => {
+    (f.images || []).forEach(im => items.push({ kind: 'Note', title: im.label || f.name || 'Note', icon: '📄', page: 'pageNotes', sub }));
+    items.push({ kind: 'Folder', title: f.name, icon: '📁', page: 'pageNotes', sub });
+  }));
+  libAllBooks().forEach(b => items.push({ kind: 'Book', title: b.title + ' — ' + b.author, icon: b.emoji || '📘', page: 'pageLibrary', bid: b.id }));
+  const seen = new Set();
+  VIDEO_PICKS.concat(Array.from(videoCache.values())).forEach(v => {
+    if (!v || seen.has(v.id)) return;
+    seen.add(v.id);
+    items.push({ kind: 'Video', title: v.title, icon: '🎬', page: 'pageVideos', vid: v.id });
+  });
+  return items;
+}
+function searchRender() {
+  const el = document.getElementById('globalSearchInput'), out = document.getElementById('searchResults');
+  if (!el || !out) return;
+  const q = el.value.trim().toLowerCase(), all = searchCatalog();
+  const hits = (q ? all.filter(x => (x.title + ' ' + x.kind).toLowerCase().includes(q)) : all.filter(x => x.kind === 'Page')).slice(0, 40);
+  if (!hits.length) { out.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>Nothing found. Try a title, subject or page.</p></div>'; return; }
+  out.innerHTML = hits.map((x, i) => `<div class="search-res" onclick="searchPick(${i})"><span style="font-size:1.2rem;">${x.icon || '🔹'}</span><div style="flex:1;min-width:0;"><div style="font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(x.title)}</div><div class="search-kind">${x.kind}</div></div><span style="color:var(--muted);">›</span></div>`).join('');
+  window.__searchHits = hits;
+}
+function searchPick(i) {
+  const x = (window.__searchHits || [])[i]; if (!x) return;
+  closeModalDirect();
+  showPage(x.page, document.querySelector('.nav-item[onclick*="' + x.page + '"]'));
+  if (x.sub) { try { switchSubjectKind('notes', x.sub, null); } catch (e) {} }
+  if (x.bid) setTimeout(() => { try { libOpen(x.bid); } catch (e) {} }, 80);
+  if (x.vid) setTimeout(() => { try { watchVideo(x.vid); } catch (e) {} }, 80);
+}
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); searchOpen(); }
+  if (e.key === 'Escape') closeModalDirect();
+});
 
 // ===== MODAL =====
 function openModal(html) {

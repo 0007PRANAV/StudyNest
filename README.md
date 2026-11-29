@@ -2,7 +2,17 @@
 
 A mobile-first study companion with notes, question papers, timetables, homework, a study room, friends, chat, announcements, an AI tutor, a library, moderated videos, daily streaks, and 119 achievements.
 
-## New: library, videos, streaks & achievements
+## New: Today, goals, progress & search
+
+- **🏠 Today** — the new home screen: greeting, streak and level, three daily goal rings, exam countdown, homework due, personalised study plan, quick actions and a Continue Reading shelf.
+- **📊 Progress** — level/XP bar, six lifetime stats, a 7-day focus chart, a 28-day consistency heatmap, editable daily targets (focus, tasks, cards, books, videos) and the badges you are closest to earning.
+- **🔍 Search everything** — tap 🔍 in the top bar or press **Ctrl / ⌘ + K** to find pages, notes, folders, homework, 103 books and videos instantly.
+- **☀️ Light / dark theme** — switch from the top bar; the choice is saved to your account and follows you to every device.
+- **📚 Library extras** — All / ★ Saved / 📖 Reading views, A–Z or recent sorting, a Continue Reading shelf and a ✅ finished marker. 103 books, 70 one-click PDFs.
+- **🎬 Video extras** — four curated learning paths with step-by-step progress, ★ Watch later, and search. Submissions still require admin approval.
+- **favicon.svg** — a real vector icon, and `/favicon.ico` now serves the app icon instead of the HTML shell.
+
+## Library, videos, streaks & achievements
 
 - **📚 Library** — a built-in shelf of 90+ free/open books and courses (Gutenberg, OpenStax, MIT OCW, Khan Academy, NCERT and more) across 13 categories, with search, save and read tracking. Admins can add or remove shared books.
 - **🎬 Videos** — only approved, genuinely educational videos are visible. Students can submit a link or upload a video file (max 100 MB). Submissions show **⏳ Waiting for Admin’s Approval** until an admin approves or declines them. Students get an in-app notification (and an email when a provider key is configured) on review.
