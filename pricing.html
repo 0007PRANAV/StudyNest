@@ -33,13 +33,29 @@ p,li{color:#cbd5e1}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
 .yes{color:#22c55e}.no{color:var(--muted)}
 .btn{display:inline-block;background:var(--accent);color:#04120f;font-weight:800;padding:11px 20px;border-radius:12px;margin-top:14px}
 .btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn2{display:inline-block;background:transparent;color:var(--accent);font-weight:700;padding:10px 18px;border-radius:12px;margin-top:14px;border:1px solid rgba(0,245,200,.35)}
+.btn2:hover{text-decoration:none;background:rgba(0,245,200,.08)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.proof div{background:#111c33;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.proof b{display:block;color:var(--accent);font-size:1.15rem}
+.proof span{font-size:.78rem;color:var(--muted)}
+.status-grid{display:grid;gap:12px}
+.status-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111c33;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.status-item .label{font-weight:600}
+.status-item .desc{font-size:.8rem;color:var(--muted);font-weight:400}
+.pill{font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:rgba(34,197,94,.15);color:#22c55e}
+.pill.bad{background:rgba(148,163,184,.15);color:#94a3b8}
+.pill.wait{background:rgba(251,191,36,.12);color:#fbbf24}
 footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:var(--muted);font-size:.8rem;text-align:center}
 @media(max-width:620px){h1{font-size:1.5rem}.table{grid-template-columns:1.2fr repeat(3,1fr);font-size:.72rem}.table>div{padding:8px}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use StudyNest for free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The free plan stays free and includes notes, homework, the library, videos, goals and badges."}},{"@type":"Question","name":"Does StudyNest show ads?","acceptedAnswer":{"@type":"Answer","text":"No. There are no ads on any plan."}},{"@type":"Question","name":"Can I cancel a paid plan?","acceptedAnswer":{"@type":"Answer","text":"Yes, at any time, with access until the end of the paid period."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use StudyNest for free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The free plan stays free and includes notes, homework, the library, videos, goals and badges."}},{"@type":"Question","name":"Does StudyNest show ads?","acceptedAnswer":{"@type":"Answer","text":"No. There are no ads on any plan."}},{"@type":"Question","name":"Can I cancel a paid plan?","acceptedAnswer":{"@type":"Answer","text":"Yes, at any time, with access until the end of the paid period."}},{"@type":"Question","name":"How do payments work?","acceptedAnswer":{"@type":"Answer","text":"Checkout opens when enabled; email us for founding-member access. When enabled, payments are processed securely by Stripe and card data never touches StudyNest."}}]}</script>
 </head><body>
 <header><div class="headin"><a class="brand" href="/">📚 StudyNest</a><nav>
-<a href="/pricing">Plans</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
+<a href="/pricing">Plans</a><a href="/changelog">Changelog</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
 </nav></div></header>
 <main class="wrap">
 <h1>Simple plans, no pressure</h1><div class="updated">Last updated 29 November 2026 · prices in USD</div>
@@ -56,15 +72,34 @@ footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:v
 <div>Shared class library &amp; group goals</div><div class="no">—</div><div class="no">—</div><div class="yes">✓</div>
 <div>Price</div><div class="yes">$0 forever</div><div>$4 / month</div><div>$9 / month</div>
 </div>
+<div class="card"><h2>Choose a plan</h2>
+<p>Checkout opens when enabled; email us for founding-member access. If checkout is available, you will be asked to sign in and StudyNest will start the secure checkout flow for the plan you picked.</p>
+<div class="cta-row">
+  <a class="btn" href="/?plan=pro">Choose Pro →</a>
+  <a class="btn2" href="/?plan=circle">Choose Study Circle →</a>
+</div>
+<p class="note"><b>Secure payments by Stripe.</b> Card data never touches StudyNest servers. StudyNest only receives payment status needed to manage your plan.</p>
+<p class="note">Need founding-member access now? <a href="mailto:pranav.websitedev@gmail.com?subject=StudyNest%20founding%20member">Email us</a> with <b>Founding member</b> in the subject and your account username.</p>
+</div>
+<div class="card"><h2>Real product proof</h2>
+<p class="lead">No fake testimonials — just what StudyNest actually includes today.</p>
+<div class="proof">
+  <div><b>103</b><span>Library books</span></div>
+  <div><b>70</b><span>One-click PDFs</span></div>
+  <div><b>119</b><span>Badges to earn</span></div>
+  <div><b>70</b><span>Curated video lessons</span></div>
+  <div><b>Sync</b><span>Cross-device account data</span></div>
+</div>
+<p class="note">Used StudyNest? <a href="mailto:pranav.websitedev@gmail.com?subject=StudyNest%20feedback">Real feedback welcome</a> — we’d love to hear what helped and what to improve.</p>
+</div>
 <div class="card"><h2>Questions students ask</h2>
 <h3>Can I use it for free?</h3><p>Yes. The free plan is not a trial — it stays free.</p>
 <h3>Will you show ads?</h3><p>No. We do not run ads on any plan.</p>
 <h3>Can I cancel?</h3><p>Anytime. See the <a href="/refund">Refund Policy</a>.</p>
-<h3>Do you take card details?</h3><p>No card data touches StudyNest. Payments are handled by our payment provider when checkout is enabled.</p>
-<h3>I'm a teacher or club — can I get a group plan?</h3><p>Yes. Email <a href="mailto:pranav.websitedev@gmail.com">pranav.websitedev@gmail.com</a> and we will set up a Study Circle for your group.</p>
+<h3>How do payments work?</h3><p>Checkout opens when enabled; email us for founding-member access. When enabled, payments are processed securely by Stripe and card data never touches StudyNest.</p>
+<h3>Do you take card details?</h3><p>No. StudyNest does not collect or store card numbers. Stripe handles payment details when checkout is enabled.</p>
+<h3>I'm a teacher or club — can I get a group plan?</h3><p>Yes. Email <a href="mailto:pranav.websitedev@gmail.com?subject=StudyNest%20Study%20Circle">pranav.websitedev@gmail.com</a> and we will set up a Study Circle for your group.</p>
 </div>
-<div class="card"><h2>Be a founding member</h2><p>Paid plans are being switched on gradually. If you want early access and founding-member pricing, email us with <b>Founding member</b> in the subject and your account username.</p>
-<a class="btn" href="mailto:pranav.websitedev@gmail.com?subject=StudyNest%20founding%20member">Join the founding list →</a></div>
 
 <footer>© 2026 StudyNest · Built for students · Questions? <a href="mailto:pranav.websitedev@gmail.com">pranav.websitedev@gmail.com</a></footer>
 </main></body></html>

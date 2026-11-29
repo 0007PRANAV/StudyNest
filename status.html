@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status — StudyNest</title>
+<meta name="description" content="StudyNest service status and configuration health checks.">
+<meta property="og:title" content="Status — StudyNest"><meta property="og:description" content="StudyNest service status and configuration health checks.">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f0f1a">
+<style>
+:root{--bg:#0f0f1a;--card:#16213e;--text:#e2e8f0;--muted:#94a3b8;--accent:#00f5c8;--border:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.7 'Segoe UI',system-ui,sans-serif;padding-bottom:60px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:780px;margin:auto;padding:0 18px}
+header{border-bottom:1px solid var(--border);background:rgba(15,15,26,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.headin{max-width:780px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.05rem;color:var(--accent);margin-right:auto}
+nav{display:flex;gap:14px;font-size:.8rem;flex-wrap:wrap}
+h1{font-size:1.8rem;margin:30px 0 6px;letter-spacing:-.5px}
+.updated{color:var(--muted);font-size:.8rem;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin:18px 0}
+h2{font-size:1.12rem;margin:26px 0 8px;color:var(--accent)}
+h3{font-size:1rem;margin:18px 0 6px}
+p,li{color:#cbd5e1}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+.lead{font-size:1rem;color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.toc a{background:var(--border);padding:6px 11px;border-radius:99px;font-size:.78rem}
+.table{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:.84rem}
+.table>div{background:var(--card);padding:12px}
+.table .h{font-weight:700;color:var(--accent);background:#111c33}
+.yes{color:#22c55e}.no{color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#04120f;font-weight:800;padding:11px 20px;border-radius:12px;margin-top:14px}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn2{display:inline-block;background:transparent;color:var(--accent);font-weight:700;padding:10px 18px;border-radius:12px;margin-top:14px;border:1px solid rgba(0,245,200,.35)}
+.btn2:hover{text-decoration:none;background:rgba(0,245,200,.08)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.proof div{background:#111c33;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.proof b{display:block;color:var(--accent);font-size:1.15rem}
+.proof span{font-size:.78rem;color:var(--muted)}
+.status-grid{display:grid;gap:12px}
+.status-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111c33;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.status-item .label{font-weight:600}
+.status-item .desc{font-size:.8rem;color:var(--muted);font-weight:400}
+.pill{font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:rgba(34,197,94,.15);color:#22c55e}
+.pill.bad{background:rgba(148,163,184,.15);color:#94a3b8}
+.pill.wait{background:rgba(251,191,36,.12);color:#fbbf24}
+footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:var(--muted);font-size:.8rem;text-align:center}
+@media(max-width:620px){h1{font-size:1.5rem}.table{grid-template-columns:1.2fr repeat(3,1fr);font-size:.72rem}.table>div{padding:8px}}
+</style>
+
+</head><body>
+<header><div class="headin"><a class="brand" href="/">📚 StudyNest</a><nav>
+<a href="/pricing">Plans</a><a href="/changelog">Changelog</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
+</nav></div></header>
+<main class="wrap">
+<h1>Status</h1><div class="updated">Live configuration checks · No secrets shown</div>
+<div class="card"><p class="lead">This page checks public health signals from StudyNest. It shows whether key integrations are configured, not internal URLs, keys, or secret values.</p></div>
+<div class="card">
+  <div id="status-grid" class="status-grid" aria-live="polite">
+    <div class="status-item"><div><div class="label">Checking status</div><div class="desc">Fetching public health information…</div></div><span class="pill wait">Checking</span></div>
+  </div>
+  <p id="status-note" class="note"></p>
+</div>
+<script>
+(function(){
+  var grid = document.getElementById('status-grid');
+  var note = document.getElementById('status-note');
+  var items = [
+    {key:'email', label:'Email delivery', desc:'Transactional email provider configuration'},
+    {key:'checkout', label:'Payments checkout', desc:'Stripe checkout/billing configuration'},
+    {key:'push', label:'Web Push', desc:'VAPID/Web Push configuration'},
+    {key:'supabase', label:'Supabase config', desc:'Public Supabase configuration presence'}
+  ];
+  function pill(ok){ return '<span class="pill ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Ready' : 'Not configured') + '</span>'; }
+  function render(map, unavailable){
+    grid.innerHTML = items.map(function(item){
+      var ok = !!(map && map[item.key]);
+      var status = unavailable ? '<span class="pill wait">Unavailable</span>' : pill(ok);
+      return '<div class="status-item"><div><div class="label">' + item.label + '</div><div class="desc">' + item.desc + '</div></div>' + status + '</div>';
+    }).join('');
+    note.textContent = unavailable ? 'Live check unavailable. The app may still work; configuration status could not be fetched right now.' : 'Status reflects public configuration checks from /api/health. Ready means configured; it does not expose secrets or internal endpoints.';
+  }
+  fetch('/api/health', {headers:{'Accept':'application/json'}}).then(function(r){
+    if(!r.ok) throw new Error('health');
+    return r.json();
+  }).then(function(data){
+    var map = {
+      email: !!(data && (data.email || data.emailConfigured || data.resend || data.notify)),
+      checkout: !!(data && (data.checkout || data.checkoutEnabled || data.stripe || data.payments)),
+      push: !!(data && (data.push || data.pushConfigured || data.vapid)),
+      supabase: !!(data && (data.supabase || data.supabaseConfigured || data.supabaseConfig))
+    };
+    render(map, false);
+  }).catch(function(){ render(null, true); });
+})();
+</script>
+
+<footer>© 2026 StudyNest · Built for students · Questions? <a href="mailto:pranav.websitedev@gmail.com">pranav.websitedev@gmail.com</a></footer>
+</main></body></html>

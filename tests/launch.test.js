@@ -21,24 +21,29 @@ function response() {
     'terms.html': ['Terms of Service', '13 years old', 'AI tutor', 'Delete my account and data'],
     'privacy.html': ['Privacy Policy', 'Supabase', 'localStorage', 'Delete my account'],
     'refund.html': ['Refund', '7 days', 'cancel'],
-    'pricing.html': ['$0 forever', '$4 / month', 'FAQPage', 'founding member']
+    'pricing.html': ['$0 forever', '$4 / month', 'FAQPage', 'founding-member', '/?plan=pro', '/?plan=circle', 'card data never touches StudyNest'],
+    'changelog.html': ['Changelog', "What's next", 'Resend domain', 'Stripe keys', 'VAPID keys', 'Sentry DSN'],
+    'status.html': ['Status', '/api/health', 'Live check unavailable', 'Ready', 'Not configured']
   })) {
     const html = read(file);
     for (const n of needles) assert.ok(html.includes(n), file + ' contains ' + n);
     assert.ok(/<meta name="description"/.test(html), file + ' has a description');
     assert.ok(/<link rel="icon"/.test(html), file + ' has a favicon');
     assert.ok(html.includes('pranav.websitedev@gmail.com'), file + ' has contact details');
+    assert.ok(html.includes('href="/changelog"') && html.includes('href="/status"'), file + ' links to changelog + status');
     console.log(file + ' ok');
   }
 
   // Sitemap / robots / rewrites
   const map = read('sitemap.xml');
-  for (const p of ['/', '/pdfs', '/pricing', '/terms', '/privacy', '/refund']) assert.ok(map.includes(p), 'sitemap has ' + p);
+  for (const p of ['/', '/pdfs', '/pricing', '/changelog', '/status', '/terms', '/privacy', '/refund']) assert.ok(map.includes(p), 'sitemap has ' + p);
   assert.ok(read('robots.txt').includes('Sitemap:'), 'robots points to sitemap');
   const cfg = JSON.parse(read('vercel.json'));
-  for (const src of ['/admin', '/pdfs', '/pricing', '/terms', '/privacy', '/refund', '/favicon.ico']) {
+  for (const src of ['/pdfs', '/pricing', '/changelog', '/status', '/terms', '/privacy', '/refund', '/favicon.ico']) {
     assert.ok(cfg.rewrites.some(r => r.source === src), 'rewrite for ' + src);
   }
+  assert.ok(cfg.redirects.some(r => r.source === '/admin' && r.destination === 'https://studynest-admin.vercel.app/' && r.permanent === true), '/admin redirects to canonical admin');
+  assert.ok(cfg.crons && cfg.crons.some(c => c.path === '/api/digest' && c.schedule === '0 7 * * 1'), 'weekly digest cron configured');
   const app = read('index.html');
   assert.ok(/<meta property="og:title"/.test(app) && /<meta name="description"/.test(app), 'app has social + SEO metadata');
   assert.ok(app.includes('href="/terms"') && app.includes('href="/pricing"'), 'app links to legal + pricing pages');

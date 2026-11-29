@@ -8,11 +8,19 @@ The API is already written, tested, and deployed at `/api/notify`. The only miss
 
 1. Sign up at <https://resend.com> and verify your account.
 2. Create an API key: **API Keys → Create API Key** (sending permission). Copy it.
-3. For testing, you can use Resend's sandbox sender `StudyNest <onboarding@resend.dev>` and send only to your own verified email. For real students, add and verify your own domain, then use e.g. `StudyNest <hello@yourdomain.com>`.
-4. In Vercel → **study-nest** → Settings → Environment Variables, add:
+3. For testing, you can use Resend's sandbox sender `StudyNest <onboarding@resend.dev>` and send only to your own verified email.
+4. For real students, verify your own domain in Resend:
+   - In Resend, go to **Domains → Add Domain** and enter your sending domain (for example `yourdomain.com`).
+   - Add the DNS records Resend provides (SPF/DKIM and any required verification records) at your DNS host.
+   - Wait for Resend to show the domain as verified.
+   - Change `NOTIFY_FROM` to an address on that verified domain, for example `StudyNest <updates@yourdomain.com>`.
+5. In Vercel → **study-nest** → Settings → Environment Variables, add:
    - `RESEND_API_KEY` = `re_...`
-   - `NOTIFY_FROM` = `StudyNest <hello@yourdomain.com>`
-5. Select **Production**, save, then **Redeploy** the latest deployment.
+   - `NOTIFY_FROM` = `StudyNest <updates@yourdomain.com>` (or your verified sender)
+6. Select **Production**, save, then **Redeploy** the latest deployment.
+7. Test by signing into the main app, opening **Settings → Contact email**, saving a real email, and tapping **📧 Send me a test email**. Confirm it reports **Test email sent ✓** and arrives in the inbox.
+
+> **Sandbox sender limitation:** `onboarding@resend.dev` only delivers to the verified email address on the Resend account. Any other recipient is rejected (HTTP 403). Verify a domain and update `NOTIFY_FROM` before inviting real students.
 
 ## Option B — Brevo (free tier)
 

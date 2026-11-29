@@ -2,7 +2,14 @@
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const assert = require('assert');
 const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const cfg = require('../api/config.js');
-const call = env => { Object.keys(process.env).filter(k => /SUPABASE/.test(k)).forEach(k => delete process.env[k]); Object.assign(process.env, env); let out; cfg({}, { setHeader() {}, status() { return { json: o => (out = o) }; } }); return out; };
+const PUBLIC_FLAGS = { analyticsId: '', checkoutEnabled: false, newsletterEnabled: false, sentryDsn: '', vapidPublicKey: '' };
+const call = env => {
+  Object.keys(process.env).filter(k => /SUPABASE|SENTRY|VAPID|STRIPE|NOTIFY_FROM|ANALYTICS_ID/.test(k)).forEach(k => delete process.env[k]);
+  Object.assign(process.env, env);
+  let out;
+  cfg({}, { setHeader() {}, status() { return { json: o => (out = o) }; } });
+  return out;
+};
 const jwt = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.sig1234567890';
 function mk(configured) {
   const S = { rows: {}, tokens: new Set(['tok1']), refreshed: 0, posts: [], users: {} }, errs = [];
@@ -25,7 +32,7 @@ function mk(configured) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   // ---- config endpoint never leaks a secret key
-  assert.deepStrictEqual(call({}), {}); assert.deepStrictEqual(call({ SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_ANON_KEY: jwt('service_role') }), {}, 'service_role refused'); assert.deepStrictEqual(call({ SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_ANON_KEY: 'sb_secret_abcdefghijklmnopqrstuv' }), {}, 'sb_secret refused'); assert.deepStrictEqual(call({ SUPABASE_URL: 'https://evil.example.com', SUPABASE_ANON_KEY: jwt('anon') }), {}, 'only supabase.co');
+  assert.deepStrictEqual(call({}), PUBLIC_FLAGS); assert.deepStrictEqual(call({ SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_ANON_KEY: jwt('service_role') }), PUBLIC_FLAGS, 'service_role refused'); assert.deepStrictEqual(call({ SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_ANON_KEY: 'sb_secret_abcdefghijklmnopqrstuv' }), PUBLIC_FLAGS, 'sb_secret refused'); assert.deepStrictEqual(call({ SUPABASE_URL: 'https://evil.example.com', SUPABASE_ANON_KEY: jwt('anon') }), PUBLIC_FLAGS, 'only supabase.co');
   assert.strictEqual(call({ SUPABASE_URL: 'https://abc.supabase.co/', SUPABASE_ANON_KEY: jwt('anon') }).supabaseUrl, 'https://abc.supabase.co'); console.log('config endpoint ok');
   // ---- not configured: card hidden
   let a = mk(false); await sleep(500); a.w.localStorage.setItem('sn_users', JSON.stringify({ kid: { username: 'kid', name: 'Kid', age: 15, role: 'student', friends: [], pendingOut: [], pendingIn: [] } })); a.w.eval("currentUser = storeGet('users').kid; renderProfile();"); await sleep(150); assert.strictEqual(a.w.document.getElementById('cloudCard').style.display, 'none'); console.log('hidden when not configured ok');

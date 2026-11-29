@@ -23,9 +23,15 @@ const w = dom.window, d = w.document, sleep = ms => new Promise(r => setTimeout(
   ev("studyTabSet('cards')"); reply = '```json\n[{"front":"What is <b>force</b>?","back":"A push or pull"},{"front":"Unit of force","back":"Newton (N)"},{"front":"","back":"bad"}]\n```';
   d.getElementById('cardTopic').value = "Newton's laws"; await w.studyCardsFromForm(); let cards = JSON.parse(w.localStorage.getItem('sn_cards_kid')); assert.strictEqual(cards.length, 2, 'invalid card dropped'); assert.ok(/ACCURACY|only include facts|certain/i.test(last.system) && /Class 12/.test(last.system), 'profile + safety in AI prompt'); assert.ok(d.getElementById('studyBody').innerHTML.includes('&lt;b&gt;force&lt;/b&gt;'), 'card text escaped'); console.log('AI flashcards ok');
   await w.studyCardsFromForm; d.getElementById('cardTopic').value = "Newton's laws"; await w.studyCardsFromForm(); assert.strictEqual(JSON.parse(w.localStorage.getItem('sn_cards_kid')).length, 2, 'no duplicates');
-  // ---- review (Leitner)
+  // ---- review (SM-2 style: per-card ease and interval, not shared boxes)
   ev('studyStartReview()'); assert.ok(/Show answer/.test(d.getElementById('studyBody').textContent)); ev('studyReveal()'); ev("studyGrade('good')"); ev('studyReveal()'); ev("studyGrade('again')");
-  cards = JSON.parse(w.localStorage.getItem('sn_cards_kid')); const boxes = cards.map(c => c.box).sort(); assert.deepStrictEqual(boxes, [1, 2]); assert.ok(cards.find(c => c.box === 2).due > Date.now() + 86400000 * 0.9, 'good => due in ~1 day'); assert.ok(/Session done/.test(d.getElementById('studyBody').textContent)); console.log('spaced repetition ok');
+  cards = JSON.parse(w.localStorage.getItem('sn_cards_kid'));
+  assert.deepStrictEqual(cards.map(c => c.interval).sort(), [0, 1], 'good schedules 1 day, again resets to 0');
+  const goodCard = cards.find(c => c.reps === 1), againCard = cards.find(c => c.lapses === 1);
+  assert.ok(goodCard && goodCard.due > Date.now() + 86400000 * 0.9, 'good => due in ~1 day');
+  assert.ok(againCard && againCard.due > Date.now() && againCard.due < Date.now() + 3600000, 'again => short retry');
+  assert.strictEqual(goodCard.ease, 2.5); assert.strictEqual(againCard.ease, 2.3);
+  assert.ok(/Session done/.test(d.getElementById('studyBody').textContent)); console.log('spaced repetition ok');
   // ---- quiz
   ev("studyTabSet('quiz')"); reply = JSON.stringify([{ q: 'Which gas do plants absorb?', options: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], answer: 1, why: 'Photosynthesis uses CO2.' }, { q: 'Bad question', options: ['a', 'b'], answer: 0, why: '' }, { q: 'Capital of France?', options: ['Paris', 'Rome', 'Madrid', 'Bern'], answer: 0, why: 'Paris is the capital.' }]);
   d.getElementById('quizTopic').value = 'Photosynthesis'; await w.studyQuizFromForm(); assert.strictEqual(ev('studyQuiz.qs.length'), 2, 'invalid question dropped'); 

@@ -20,6 +20,40 @@ A mobile-first study companion with notes, question papers, timetables, homework
 - In-app feedback modal, offline banner, and a friendly global error message instead of a blank screen.
 - Email on approve/decline is fully implemented: Resend, Brevo or a webhook. See [EMAIL_SETUP.md](EMAIL_SETUP.md) for the one-time Vercel setup. Admin → Settings shows live email status.
 
+## Launch operations
+
+All launch integrations are **optional**. StudyNest should continue to work in degraded mode when keys are absent; do not claim payments or delivery channels are active unless configuration is present.
+
+### Required deployment step
+
+- Run the Supabase migration in **Supabase → SQL Editor**: `supabase/migrations/20261130_launch_features.sql`. It is idempotent and adds 11 tables including entitlements, push subscriptions, syllabus, digest settings, audit log and quota usage.
+- In Supabase → Authentication → URL Configuration, add `https://study-nest-ashen.vercel.app/?reset=1` to **Redirect URLs** so password reset links return to the app.
+
+### Environment variables
+
+Set only the variables for the services you want to activate:
+
+| Feature | Variables | Notes |
+| --- | --- | --- |
+| Payments (Stripe) | `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_CIRCLE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Enables `/api/checkout`, `/api/portal`, `/api/stripe`. When unset, pricing directs users to founding-member email access. No card data touches StudyNest. |
+| Server-side AI quotas | `SUPABASE_SERVICE_ROLE_KEY` | Required for per-account daily AI limits and usage rows. Without it the AI falls back to the existing per-connection guard. |
+| Web Push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Enables push subscription/delivery. |
+| Error monitoring | `SENTRY_DSN` | Optional error envelope reporting; no study content is sent. |
+| Analytics | `ANALYTICS_ID` | Optional privacy-friendly event counts via `/api/analytics` (event name, page path, plan only). |
+| Email | `RESEND_API_KEY` + `NOTIFY_FROM`, or `BREVO_API_KEY` + `NOTIFY_FROM`, or `EMAIL_WEBHOOK_URL` | See [EMAIL_SETUP.md](EMAIL_SETUP.md). |
+| Weekly digest | `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` + an email provider | Vercel Cron calls `/api/digest` each Monday 07:00 UTC; users opt in from Settings. |
+
+### Admin and verification
+
+- Canonical admin URL: `https://studynest-admin.vercel.app/`. The main-site `/admin` route redirects there.
+- Verify public configuration with `GET /api/health` (booleans/status only) and `GET /api/email-status`.
+- Before inviting real users, confirm Resend domain verification, Stripe keys/webhook, VAPID keys, and Sentry DSN in the deployment environment.
+
+### Security and data notes
+
+- **Never commit secrets.** If any secret was exposed in chat, logs, screenshots, or tickets, rotate it immediately before going live.
+- Local/offline cache keys are device-local and are **never synced** as account data.
+
 ## Library, videos, streaks & achievements
 
 - **📚 Library** — a built-in shelf of 90+ free/open books and courses (Gutenberg, OpenStax, MIT OCW, Khan Academy, NCERT and more) across 13 categories, with search, save and read tracking. Admins can add or remove shared books.

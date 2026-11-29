@@ -487,6 +487,7 @@
   <div class="auth-form" id="loginForm">
     <input class="inp" id="loginUser" placeholder="Username or Email" type="text">
     <input class="inp" id="loginPass" placeholder="Password" type="password">
+    <button class="btn btn-ghost w-full" style="font-size:.72rem;margin-bottom:8px;" onclick="forgotPasswordModal()">Forgot password?</button>
     <button class="btn btn-primary" onclick="doLogin()">Log In</button>
     <div class="ghost-hint" style="margin-top:10px;">Or continue with:</div>
     <div class="oauth-row">
@@ -507,6 +508,7 @@
     <input class="inp" id="signupUser" placeholder="Username" type="text">
     <input class="inp" id="signupPass" placeholder="Password" type="password">
     <input class="inp" id="signupAge" placeholder="Age" type="number" min="5" max="30">
+    <label style="display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:.72rem;color:var(--muted);margin:2px 0 10px;"><input type="checkbox" id="signupTerms" checked style="accent-color:var(--accent);margin-top:2px;"> I agree to the <a href="/terms" style="color:var(--accent);">Terms</a> and <a href="/privacy" style="color:var(--accent);">Privacy Policy</a></label>
     <button class="btn btn-primary" onclick="doSignup()">Create Account</button>
     <div class="ghost-hint" style="margin-top:10px;">Or sign up with:</div>
     <div class="oauth-row">
@@ -551,7 +553,14 @@
   <!-- PAGES -->
 
   <!-- TODAY / HOME DASHBOARD -->
-  <div class="page active" id="pageToday"><div id="todayRoot"></div></div>
+  <div class="page active" id="pageToday">
+    <div id="todayRoot"></div>
+    <div class="card mt-12" id="socialProof">
+      <div style="font-weight:700;margin-bottom:6px;">🎓 Made for the way students actually study</div>
+      <div style="font-size:.8rem;color:var(--muted);line-height:1.7;">103 books · 70 PDFs · 119 badges · 70 curated video lessons · one account that follows you across devices. No ads, no selling your data, and the core tools stay free.</div>
+      <div style="font-size:.75rem;margin-top:8px;"><a href="/changelog" style="color:var(--accent);">See what shipped</a> · <a href="/status" style="color:var(--accent);">Live status</a> · <a href="#" onclick="feedbackModal();return false;" style="color:var(--accent);">Tell us what to build next</a></div>
+    </div>
+  </div>
 
   <!-- NOTES -->
   <div class="page" id="pageNotes">
@@ -728,13 +737,38 @@
       <button class="btn btn-ghost w-full" onclick="saveContactEmail()">Save email</button>
       <button class="btn btn-ghost w-full mt-8" onclick="sendTestEmail()">📧 Send me a test email</button>
     </div>
+    <div class="card mt-12" id="planCard">
+      <div style="font-weight:600;margin-bottom:6px;">⭐ Your plan</div>
+      <div id="planInfo" style="font-size:.82rem;color:var(--muted);margin-bottom:10px;">Checking your plan…</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-accent" onclick="startCheckout('pro')">Upgrade to Pro</button>
+        <button class="btn btn-ghost" onclick="startCheckout('circle')">Study Circle</button>
+        <button class="btn btn-ghost" onclick="openBillingPortal()">Manage billing</button>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:8px;">Secure checkout by Stripe. We never store your card details.</div>
+    </div>
+    <div class="card mt-12" id="alertsCard">
+      <div style="font-weight:600;margin-bottom:6px;">🔔 Alerts &amp; digests</div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:.8rem;margin-bottom:8px;"><input type="checkbox" id="digestOptIn" onchange="toggleDigest(this.checked)" style="accent-color:var(--accent);"> Weekly progress email</label>
+      <div id="pushInfo" style="font-size:.76rem;color:var(--muted);margin-bottom:8px;">Browser notifications are off.</div>
+      <button class="btn btn-ghost w-full" onclick="enablePush()">Enable browser notifications</button>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-ghost" style="flex:1;font-size:.72rem;" onclick="sendTestPush()">🔔 Test alert</button>
+        <button class="btn btn-ghost" style="flex:1;font-size:.72rem;" onclick="sendDigestNow()">📬 Sample digest</button>
+      </div>
+    </div>
+    <div class="card mt-12" id="storageCard">
+      <div style="font-weight:600;margin-bottom:6px;">💾 Device storage</div>
+      <div id="storageInfo" style="font-size:.78rem;color:var(--muted);">Checking…</div>
+      <div style="height:6px;background:var(--border);border-radius:5px;margin-top:8px;overflow:hidden;"><div id="storageBar" style="height:100%;width:0;background:var(--accent);"></div></div>
+    </div>
     <div class="card mt-12" id="privacyCard">
       <div style="font-weight:600;margin-bottom:10px;">🔒 Privacy &amp; my data</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn btn-ghost w-full" onclick="privacyModal()">📄 Privacy notice (what the AI sees)</button>
         <button class="btn btn-ghost w-full" onclick="feedbackModal()">💬 Send feedback or report a problem</button>
         <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.75rem;padding:2px 0 6px;">
-          <a href="/terms" style="color:var(--accent);">Terms</a><a href="/privacy" style="color:var(--accent);">Privacy Policy</a><a href="/refund" style="color:var(--accent);">Refunds</a><a href="/pricing" style="color:var(--accent);">Plans</a>
+          <a href="/terms" style="color:var(--accent);">Terms</a><a href="/privacy" style="color:var(--accent);">Privacy Policy</a><a href="/refund" style="color:var(--accent);">Refunds</a><a href="/pricing" style="color:var(--accent);">Plans</a><a href="/changelog" style="color:var(--accent);">What's new</a><a href="/status" style="color:var(--accent);">Status</a>
         </div>
         <button class="btn btn-ghost w-full" onclick="exportMyData()">⬇️ Download my data (JSON + PDF)</button>
         <button class="btn btn-ghost w-full" onclick="document.getElementById('importFile').click()">⬆️ Restore from a backup file</button>
@@ -752,6 +786,9 @@
     <input type="file" id="pfpFileInput" accept="image/*" style="display:none;" onchange="handlePfpUpload(event)">
   </div>
 
+  <!-- SYLLABUS TRACKER -->
+  <div class="page" id="pageSyllabus"><div id="syllabusRoot"></div></div>
+
   <!-- BOTTOM NAV -->
   <button class="ai-fab" id="aiFab" title="Open AI Tutor" onclick="aiFabGo()">🤖</button>
   <div class="bottom-nav">
@@ -766,6 +803,9 @@
     </button>
     <button class="nav-item" onclick="showPage('pageStudy',this)">
       <span class="nav-icon">🎯</span>Study
+    </button>
+    <button class="nav-item" onclick="showPage('pageSyllabus',this)">
+      <span class="nav-icon">🗺️</span>Syllabus
     </button>
     <button class="nav-item" onclick="showPage('pageLibrary',this)">
       <span class="nav-icon">📚</span>Library
@@ -1429,6 +1469,8 @@ async function doSignup() {
   const p = document.getElementById('signupPass').value;
   const age = document.getElementById('signupAge').value;
   const err = document.getElementById('signupErr');
+  const termsBox = document.getElementById('signupTerms');
+  if (termsBox && !termsBox.checked) { err.textContent = 'Please accept the Terms and Privacy Policy'; err.style.display='block'; return; }
   if (!name || !u || !p || !age) { err.textContent = 'Please fill all fields'; err.style.display='block'; return; }
   if (name.length < 3) { err.textContent = 'Please use your real full name'; err.style.display='block'; return; }
   if (!/^[a-z0-9_.-]{3,24}$/.test(u)) { err.textContent = 'Username: 3–24 letters, numbers, dot, dash or underscore'; err.style.display='block'; return; }
@@ -1464,6 +1506,7 @@ async function doSignup() {
   currentUser = newUser;
   storeSet('session', u);
   err.style.display='none';
+  try { await recordTermsAcceptance(sbUid || localStorage.getItem('sb_uid')); } catch (e) {}
   try { await pullCloudData(); } catch(e) {}
   applySyncedProfile();
   showApp();
@@ -1665,6 +1708,7 @@ function showPage(id, btn) {
   if (id === 'pageTimetable') renderTimetable();
   if (id === 'pageHomework') renderHomework();
   if (id === 'pageProfile') renderProfile();
+  if (id === 'pageSyllabus') renderSyllabus();
   document.getElementById('aiFab').classList.toggle('gone', id === 'pageAI'); aiNavH();
   if (id === 'pageStudy') renderStudy();
   if (id === 'pageAI') aiEnter();
@@ -1760,8 +1804,10 @@ async function callAI(payload, onDelta) {
   const body = JSON.stringify(payload), kb = Math.round(body.length / 1024);
   const fail = (msg, detail) => { const er = new Error(msg); er.detail = detail; return er; };
   let resp;
+  const aiHeaders = { 'Content-Type': 'application/json' };
+  if (SB && SB.tok) aiHeaders.Authorization = 'Bearer ' + SB.tok;   // lets the server apply per-account quotas
   try {
-    resp = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    resp = await fetch('/api/ai', { method: 'POST', headers: aiHeaders, body });
   } catch (e) {
     throw fail('Could not reach the AI server. Check your internet connection' + (kb > 3000 ? ' (this request is also very large, ' + kb + ' KB, which can make the connection fail).' : '.'), 'Network error: ' + (e && e.message) + '\nRequest size: ' + kb + ' KB');
   }
@@ -1792,6 +1838,7 @@ async function callAI(payload, onDelta) {
     if (resp.status === 413 || /FUNCTION_PAYLOAD_TOO_LARGE|Request Entity Too Large/i.test(raw)) msg = 'Your attachments are too large for the server (' + kb + ' KB sent; the limit is about 4.5 MB per message). Remove a file, attach fewer photos, or ask about the folder in two parts.';
     else if (resp.status === 504 || /FUNCTION_INVOCATION_TIMEOUT/i.test(raw)) msg = 'The AI took too long to read your files and the server stopped waiting (HTTP 504). Try fewer or smaller photos, then retry.';
     else if (resp.status === 404) msg = 'The AI endpoint /api/ai was not found on this site (HTTP 404). Redeploy the project so the api folder is included.';
+    else if (resp.status === 429) msg = (typeof msg === 'string' ? msg : 'You have used today\'s AI questions.') + ' Your limit resets tomorrow; Pro and Study Circle include more.';
     else if (!msg) msg = 'AI request failed (HTTP ' + resp.status + ').';
     throw fail(typeof msg === 'string' ? msg : 'AI request failed.', 'HTTP ' + resp.status + ' ' + (resp.statusText || '') + '\nRequest size: ' + kb + ' KB\nServer said: ' + raw.slice(0, 2000));
   }
@@ -3106,16 +3153,16 @@ function aiUseNote(ok, data) {
     }
   } catch (e) {}
 }
-function aiUseChip() { const b = $id('aiUseBtn'); if (!b) return; const u = aiUseGet(); b.textContent = '📊 ' + u.n; b.style.borderColor = u.n >= AI_DAILY_LIMIT * 0.9 ? 'var(--danger)' : ''; }
+function aiUseChip() { const b = $id('aiUseBtn'); if (!b) return; const u = aiUseGet(); b.textContent = '📊 ' + u.n; b.style.borderColor = u.n >= aiAccountLimit * 0.9 ? 'var(--danger)' : ''; }
 function aiUsageModal() {
-  const u = aiUseGet(), pct = Math.min(100, Math.round(u.n / AI_DAILY_LIMIT * 100)), left = Math.max(0, AI_DAILY_LIMIT - u.n);
+  const u = aiUseGet(), pct = Math.min(100, Math.round(u.n / aiAccountLimit * 100)), left = Math.max(0, aiAccountLimit - u.n);
   const by = Object.keys(u.by).map(p => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(aiProvLabel(p))}</span><b>${u.by[p]}</b></div>`).join('') || '<div style="color:var(--muted)">No answers yet today.</div>';
   const row = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;"><span>${a}</span><b style="text-align:right;">${b}</b></div>`;
   const cur = aiStore && aiCur ? aiCur() : null, prof = currentUser ? eduForAI(currentUser) : '';
   const wm = { auto: 'Auto (searches when needed)', on: 'Always on', off: 'Off' }[aiWebMode];
   openModal(`<div class="modal-title">📊 AI details</div>
     <div style="font-size:.84rem;line-height:1.7;max-height:66vh;overflow:auto;">
-      ${row('Questions today', u.n + ' / ' + AI_DAILY_LIMIT)}
+      ${row('Questions today', u.n + ' / ' + aiAccountLimit)}
       <div style="height:8px;background:var(--border);border-radius:6px;margin:4px 0 10px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${pct >= 90 ? 'var(--danger)' : 'var(--accent)'};"></div></div>
       <div style="font-weight:600;margin-bottom:2px;">Answered by</div>${by}
       ${row('Backup AI used', u.fall)}${row('Errors', u.err)}${u.last ? row('Last answer', escapeHtml(aiProvLabel(u.last.provider, u.last.model))) : ''}
@@ -3125,7 +3172,7 @@ function aiUsageModal() {
       <div style="color:${prof ? 'var(--text)' : 'var(--muted)'};font-size:.8rem;">${prof ? escapeHtml(prof) : 'Not set yet. Add your class, board and exam in Profile so answers fit you.'}</div>
       <div style="font-weight:600;margin:12px 0 2px;">AI connection</div>
       <div id="aiConn" style="color:var(--muted);font-size:.8rem;">Checking…</div>
-      <div style="font-size:.72rem;color:var(--muted);margin-top:10px;">${left} questions left under the app limit (resets daily). Providers also have their own free limits that this app cannot see: if answers come from a backup AI, a free quota is probably used up for now and recovers by itself. Counts are for this device only.</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:10px;">${left} questions left under your account limit (resets daily). The server enforces the real limit when you are signed in; this device count is a helpful guide. Providers also have their own free limits: if a backup AI answers, a free quota is probably used up for now and recovers by itself.</div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-ghost" style="flex:1;" onclick="aiOpenTest()">🔧 Full AI test</button><button class="btn btn-accent" style="flex:1;" onclick="closeModalDirect()">Close</button></div>`);
   fetch('/api/ai').then(r => r.json()).then(d => { const el = $id('aiConn'); if (!el) return; const n = d.gemini_keys_found || 0; el.innerHTML = row('Gemini keys', n || 'none') + (d.grok_keys_found ? row('Grok keys', d.grok_keys_found) : '') + (d.cohere_keys_found ? row('Cohere keys', d.cohere_keys_found) : '') + row('OpenRouter', d.openrouter_key_found ? 'connected' : 'not set') + row('Free backup AI', 'always on'); el.style.color = 'var(--text)'; }).catch(() => { const el = $id('aiConn'); if (el) el.textContent = 'Could not check right now.'; });
@@ -3163,7 +3210,7 @@ const studyClip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim
 async function studyMakeCards(topic, n, deck) {
   const arr = studyJSON(await studyAsk('Make ' + n + ' flashcards about: ' + studyClip(topic, 2200) + '\nFormat: [{"front":"question or term","back":"short correct answer, max 25 words"}]. Match the student\'s class and board.'));
   const cards = sGet('cards', []), now = Date.now(); let added = 0;
-  arr.forEach(c => { const f = studyClip(c && c.front, 200), b = studyClip(c && c.back, 400); if (f && b && !cards.some(x => x.front === f)) { cards.push({ id: uid(), front: f, back: b, deck: studyClip(deck || 'General', 40), box: 1, due: now, ok: 0, bad: 0, created: now }); added++; } });
+  arr.forEach(c => { const f = studyClip(c && c.front, 200), b = studyClip(c && c.back, 400); if (f && b && !cards.some(x => x.front === f)) { cards.push({ id: uid(), front: f, back: b, deck: studyClip(deck || 'General', 40), box: 1, due: now, ok: 0, bad: 0, ease: 2.5, interval: 0, reps: 0, lapses: 0, created: now }); added++; } });
   sSet('cards', cards);
   try { gamifySoon('cards'); } catch (e) {}
   return added;
@@ -3205,16 +3252,25 @@ function studyAskAIPlan() {
   showPage('pageAI', document.querySelector('.nav-item[onclick*="pageAI"]'));
   setTimeout(() => { $id('aiInput').value = 'Make me a realistic weekly study plan' + (left != null && left > 0 ? ' for the ' + left + ' days left before my exam' : '') + '. Use my profile (class, board, exam, hours per day, hard subjects). Give each day with subject blocks and minutes, put hard subjects first, add a weekly revision and test, and keep it short.'; $id('aiInput').focus(); }, 150);
 }
+function studyForecast(cards) {
+  const out = [0, 0, 0, 0, 0, 0, 0], now = Date.now();
+  cards.forEach(c => { const d = Math.floor((Number(c.due || 0) - now) / DAY); if (d >= 0 && d < 7) out[d]++; });
+  return out;
+}
 function studyCardsUI() {
   const cards = sGet('cards', []), el = document.getElementById('studyBody'), now = Date.now(), due = cards.filter(c => c.due <= now);
   if (studyReview) return studyReviewUI();
-  el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;font-size:.85rem;"><span>Cards <b>${cards.length}</b></span><span>Due now <b style="color:var(--accent);">${due.length}</b></span><span>Learned <b>${cards.filter(c => c.box >= 4).length}</b></span></div>
+  const mastered = cards.filter(c => (c.reps || 0) >= 3 && (c.interval || 0) >= 8).length;
+  const forecast = studyForecast(cards);
+  el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;font-size:.85rem;"><span>Cards <b>${cards.length}</b></span><span>Due now <b style="color:var(--accent);">${due.length}</b></span><span>Mastered <b>${mastered}</b></span></div>
+    <div style="font-size:.68rem;color:var(--muted);margin-top:6px;">Next 7 days: ${forecast.join(' · ')} reviews</div>
+    <div style="font-size:.68rem;color:var(--muted);margin-top:3px;">Cards return just before you are likely to forget them. “Again” resets the interval; “Easy” stretches it further.</div>
     <button class="btn btn-primary w-full" style="margin-top:10px;" ${due.length ? '' : 'disabled'} onclick="studyStartReview()">▶ Review ${due.length} card${due.length === 1 ? '' : 's'}</button></div>
     <div class="card mt-12"><div style="font-weight:600;margin-bottom:6px;">Make cards with AI</div>
     <textarea class="inp" id="cardTopic" rows="3" placeholder="Type a topic (e.g. Newton's laws, Class 10) or paste your notes" style="margin-bottom:8px;"></textarea>
     <div style="display:flex;gap:8px;"><select class="inp" id="cardN" style="flex:0 0 90px;margin:0;"><option>5</option><option selected>8</option><option>12</option></select><button class="btn btn-accent" style="flex:1;" id="cardMake" onclick="studyCardsFromForm()">🃏 Make cards</button></div>
     <details style="margin-top:10px;"><summary style="font-size:.8rem;color:var(--muted);cursor:pointer;">✍️ Add one card myself</summary><input class="inp" id="cardF" placeholder="Front (question)" style="margin:8px 0;"><input class="inp" id="cardB" placeholder="Back (answer)" style="margin-bottom:8px;"><button class="btn btn-ghost w-full" onclick="studyAddCard()">Add card</button></details></div>
-    <div class="card mt-12"><div style="font-weight:600;margin-bottom:6px;">All cards</div>${cards.length ? cards.slice().reverse().slice(0, 60).map(c => `<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--border);font-size:.8rem;"><div style="flex:1;"><b>${escapeHtml(c.front)}</b><br><span style="color:var(--muted);">${escapeHtml(c.back)}</span><br><span style="font-size:.66rem;color:var(--muted);">${escapeHtml(c.deck)} · box ${c.box}</span></div><button class="ai-mini-btn" onclick="studyDelCard('${c.id}')">🗑️</button></div>`).join('') : '<div style="color:var(--muted);font-size:.82rem;">No cards yet. Make some above, or tap 🃏 Cards under any AI answer.</div>'}</div>`;
+    <div class="card mt-12"><div style="font-weight:600;margin-bottom:6px;">All cards</div>${cards.length ? cards.slice().reverse().slice(0, 60).map(c => `<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--border);font-size:.8rem;"><div style="flex:1;"><b>${escapeHtml(c.front)}</b><br><span style="color:var(--muted);">${escapeHtml(c.back)}</span><br><span style="font-size:.66rem;color:var(--muted);">${escapeHtml(c.deck)} · interval ${Math.max(0, Math.round(c.interval || 0))}d · ease ${Number(c.ease || 2.5).toFixed(2)}</span></div><button class="ai-mini-btn" onclick="studyDelCard('${c.id}')">🗑️</button></div>`).join('') : '<div style="color:var(--muted);font-size:.82rem;">No cards yet. Make some above, or tap 🃏 Cards under any AI answer.</div>'}</div>`;
 }
 async function studyCardsFromForm() {
   if (studyBusy) return; const t = $id('cardTopic').value.trim(); if (t.length < 3) { showToast('Type a topic or paste some notes first'); return; }
@@ -3222,7 +3278,7 @@ async function studyCardsFromForm() {
   try { const n = await studyMakeCards(t, parseInt($id('cardN').value) || 8, studyClip(t, 30)); showToast(n ? n + ' cards added ✓' : 'No new cards (they may already exist)'); } catch (e) { showToast(e.message || 'Could not make cards'); }
   studyBusy = false; if (studyTab === 'cards') studyCardsUI();
 }
-function studyAddCard() { const f = studyClip($id('cardF').value, 200), b = studyClip($id('cardB').value, 400); if (!f || !b) { showToast('Fill both sides'); return; } const c = sGet('cards', []); c.push({ id: uid(), front: f, back: b, deck: 'My cards', box: 1, due: Date.now(), ok: 0, bad: 0, created: Date.now() }); sSet('cards', c); studyCardsUI(); try { gamifySoon('cards'); } catch (e) {} }
+function studyAddCard() { const f = studyClip($id('cardF').value, 200), b = studyClip($id('cardB').value, 400); if (!f || !b) { showToast('Fill both sides'); return; } const c = sGet('cards', []); c.push({ id: uid(), front: f, back: b, deck: 'My cards', box: 1, due: Date.now(), ok: 0, bad: 0, ease: 2.5, interval: 0, reps: 0, lapses: 0, created: Date.now() }); sSet('cards', c); studyCardsUI(); try { gamifySoon('cards'); } catch (e) {} }
 function studyDelCard(id) { sSet('cards', sGet('cards', []).filter(c => c.id !== id)); renderStudy(); }
 function studyStartReview() { const q = studyShuffle(sGet('cards', []).filter(c => c.due <= Date.now()).map(c => c.id)).slice(0, 30); if (!q.length) return; studyReview = { q, i: 0, show: false, ok: 0 }; studyCardsUI(); }
 function studyReviewUI() {
@@ -3234,12 +3290,34 @@ function studyReviewUI() {
     <button class="ai-mini-btn" style="margin-top:12px;" onclick="studyTabSet('cards')">Stop</button></div>`;
 }
 function studyReveal() { studyReview.show = true; studyReviewUI(); }
-const BOX_DAYS = [0, 1, 2, 4, 8, 16];
+// SM-2-style scheduling: each card carries its own ease factor and interval,
+// so difficult cards return soon and easy cards stretch out. Old cards without
+// these fields are upgraded the first time they are reviewed.
 function studyGrade(g) {
-  const r = studyReview, cards = sGet('cards', []), c = cards.find(x => x.id === r.q[r.i]); if (c) {
-    if (g === 'again') { c.box = 1; c.due = Date.now() + 10 * 60000; c.bad = (c.bad || 0) + 1; }
-    else if (g === 'hard') { c.due = Date.now() + DAY; c.bad = (c.bad || 0) + 1; }
-    else { c.box = Math.min(5, (c.box || 1) + (g === 'easy' ? 2 : 1)); c.due = Date.now() + BOX_DAYS[c.box] * DAY; c.ok = (c.ok || 0) + 1; r.ok++; }
+  const r = studyReview, cards = sGet('cards', []), c = cards.find(x => x.id === r.q[r.i]);
+  if (c) {
+    let ease = Math.max(1.3, Number(c.ease) || 2.5);
+    let interval = Math.max(0, Number(c.interval) || 0);
+    let reps = Math.max(0, Number(c.reps) || 0);
+    let lapses = Math.max(0, Number(c.lapses) || 0);
+    const now = Date.now();
+    if (g === 'again') {
+      interval = 0; reps = 0; lapses++; ease = Math.max(1.3, ease - 0.2);
+      c.due = now + 10 * 60000; c.bad = (c.bad || 0) + 1;
+    } else if (g === 'hard') {
+      ease = Math.max(1.3, ease - 0.15);
+      interval = interval < 1 ? 1 : Math.max(1, Math.round(interval * 1.2));
+      reps++; c.due = now + interval * DAY; c.bad = (c.bad || 0) + 1;
+    } else if (g === 'good') {
+      interval = interval < 1 ? (reps ? 4 : 1) : interval < 6 ? 6 : Math.round(interval * ease);
+      reps++; c.due = now + interval * DAY; c.ok = (c.ok || 0) + 1; r.ok++;
+    } else {
+      ease = Math.min(3.2, ease + 0.15);
+      interval = interval < 1 ? 4 : interval < 6 ? 10 : Math.round(interval * ease * 1.3);
+      reps++; c.due = now + interval * DAY; c.ok = (c.ok || 0) + 1; r.ok++;
+    }
+    c.ease = Number(ease.toFixed(2)); c.interval = interval; c.reps = reps; c.lapses = lapses;
+    c.box = Math.min(5, Math.max(1, Math.ceil(interval / 2) || 1));
     sSet('cards', cards);
   }
   try { dailyBump('cards', 1); } catch(e) {}
@@ -3277,7 +3355,7 @@ function studyNextQ() {
 }
 function studyMissedToCards() {
   const q = studyQuiz, cards = sGet('cards', []), now = Date.now(); let n = 0;
-  q.qs.forEach((x, i) => { if (q.picks[i] != null && x.opts[q.picks[i]].c) return; const f = x.q, b = x.opts.find(o => o.c).t + (x.why ? ' — ' + x.why : ''); if (!cards.some(c => c.front === f)) { cards.push({ id: uid(), front: f, back: studyClip(b, 400), deck: q.topic || 'Quiz', box: 1, due: now, ok: 0, bad: 0, created: now }); n++; } });
+  q.qs.forEach((x, i) => { if (q.picks[i] != null && x.opts[q.picks[i]].c) return; const f = x.q, b = x.opts.find(o => o.c).t + (x.why ? ' — ' + x.why : ''); if (!cards.some(c => c.front === f)) { cards.push({ id: uid(), front: f, back: studyClip(b, 400), deck: q.topic || 'Quiz', box: 1, due: now, ok: 0, bad: 0, ease: 2.5, interval: 0, reps: 0, lapses: 0, created: now }); n++; } });
   sSet('cards', cards); showToast(n + ' cards saved ✓'); studyTabSet('cards');
 }
 
@@ -3357,8 +3435,8 @@ async function sbCfg() {
   if (SB.cfg !== null && SB.cfg !== undefined) return SB.cfg;
   try {
     const r = await fetch('/api/config'); const d = await r.json();
-    if (d && d.supabaseUrl && d.supabaseAnonKey) { SB.url = d.supabaseUrl; SB.key = d.supabaseAnonKey; SB.cfg = d; SB.ready = true; }
-    else SB.cfg = false;
+    SB.cfg = d || false;
+    if (d && d.supabaseUrl && d.supabaseAnonKey) { SB.url = d.supabaseUrl; SB.key = d.supabaseAnonKey; SB.ready = true; }
   } catch(e) { SB.cfg = false; }
   return SB.cfg;
 }
@@ -3865,7 +3943,7 @@ function registerPWA() {
 
 // Call PWA registration on app show
 const _origShowApp = showApp;
-showApp = function() { _origShowApp(); registerPWA(); };
+showApp = function() { _origShowApp(); registerPWA(); try { Promise.resolve(postSignInHooks()).catch(() => {}); } catch (e) {} };
 
 function privacyModal() {
   openModal(`<div class="modal-title">🔒 Privacy notice</div><div style="font-size:.82rem;line-height:1.65;max-height:66vh;overflow:auto;">
@@ -4578,6 +4656,10 @@ function renderProfile() {
   if (contact) contact.value = /@studynest\.local$/i.test(me.email || '') ? '' : (me.email || '');
   eduRender(me); try { renderCloud(); } catch (e) {}
   try { renderQuotaCard(); } catch (e) {}
+  try { refreshPlan(); } catch (e) {}
+  try { refreshDigestOptIn(); } catch (e) {}
+  try { renderStorageMeter(); } catch (e) {}
+  try { refreshPushStatus(); } catch (e) {}
 
   // Admin panel
   const adminPanel = document.getElementById('adminPanel');
@@ -6395,7 +6477,7 @@ function searchCatalog() {
    ['Study', 'pageStudy', '🎯'], ['Library', 'pageLibrary', '📚'], ['Videos', 'pageVideos', '🎬'],
    ['Awards', 'pageAwards', '🏆'], ['Progress', 'pageProgress', '📊'], ['Homework', 'pageHomework', '📝'],
    ['Study Room', 'pageSeating', '🪑'], ['Friends', 'pageFriends', '👥'], ['AI Tutor', 'pageAI', '🤖'],
-   ['News', 'pageAnnounce', '📢'], ['Question Papers', 'pageQP', '🗞️']]
+   ['News', 'pageAnnounce', '📢'], ['Question Papers', 'pageQP', '🗞️'], ['Syllabus', 'pageSyllabus', '🗺️']]
     .forEach(p => items.push({ kind: 'Page', title: p[0], icon: p[2], page: p[1] }));
   (storeGet('hw_' + currentUser.username) || []).forEach(x =>
     items.push({ kind: 'Homework', title: x.text, icon: subjEmoji[x.subj] || '✅', page: 'pageHomework' }));
@@ -6457,6 +6539,606 @@ function sendFeedback() {
   const body = encodeURIComponent(text + '\n\n—\nAccount: ' + (currentUser ? currentUser.username : 'signed-out') + '\nApp: ' + location.origin);
   window.location.href = 'mailto:pranav.websitedev@gmail.com?subject=' + subject + '&body=' + body;
   closeModalDirect();
+}
+
+// ===== LAUNCH FEATURES =====
+// Payments, recovery, consent, onboarding, digests, push, syllabus, class tools,
+// storage meter and optional monitoring. Everything here is best-effort: an
+// unconfigured service must never stop the study app from working.
+const TERMS_VERSION = '2026-11-29';
+let aiAccountLimit = AI_DAILY_LIMIT;
+let launchHooksRunning = false;
+let sentryInstalled = false;
+const launchCfg = () => (SB.cfg && typeof SB.cfg === 'object' ? SB.cfg : {});
+const launchBearer = () => (SB.tok ? 'Bearer ' + SB.tok : '');
+const launchEnc = s => encodeURIComponent(String(s == null ? '' : s)).replace(/'/g, '%27');
+
+function cleanQuery(names) {
+  try {
+    const u = new URL(window.location.href);
+    names.forEach(n => u.searchParams.delete(n));
+    window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash);
+  } catch (e) {}
+}
+async function launchFetch(path, opt) {
+  const o = Object.assign({}, opt || {});
+  o.headers = Object.assign({}, (opt && opt.headers) || {});
+  if (launchBearer()) o.headers.Authorization = launchBearer();
+  if (o.body && typeof o.body !== 'string') {
+    o.headers['Content-Type'] = 'application/json';
+    o.body = JSON.stringify(o.body);
+  }
+  const r = await fetch(path, o);
+  const raw = await r.text();
+  let d = null;
+  try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!r.ok) {
+    const e = new Error((d && (d.error || d.message || d.reason)) || 'Request failed (HTTP ' + r.status + ')');
+    e.status = r.status; e.data = d; throw e;
+  }
+  return d === null ? {} : d;
+}
+
+async function postSignInHooks() {
+  if (!currentUser || launchHooksRunning) return;
+  launchHooksRunning = true;
+  try {
+    await sbCfg();
+    initMonitoring();
+    analyticsEvent('app_open', { page: location.pathname });
+    await refreshPlan();
+    await refreshDigestOptIn();
+    renderStorageMeter();
+    await refreshPushStatus();
+    await handleLaunchParams();
+    maybeOnboarding();
+  } catch (e) {
+    // A launch feature must never block the app shell.
+  } finally { launchHooksRunning = false; }
+}
+
+// ---- Plan / Stripe ----
+async function refreshPlan() {
+  const el = $id('planInfo'); if (!el) return;
+  if (!SB.ready || !launchBearer() || !localStorage.getItem('sb_uid')) {
+    el.textContent = 'Free plan · sign in with your cloud account to manage paid features.';
+    aiAccountLimit = AI_DAILY_LIMIT;
+    return;
+  }
+  try {
+    const uid = localStorage.getItem('sb_uid');
+    const rows = await sbGet('entitlements', 'select=plan,status,current_period_end&user_id=eq.' + encodeURIComponent(uid));
+    const row = (rows && rows[0]) || {};
+    const plan = ['pro', 'circle'].includes(row.plan) ? row.plan : 'free';
+    const status = ['active', 'past_due', 'canceled'].includes(row.status) ? row.status : 'active';
+    const paid = plan !== 'free' && status === 'active';
+    const label = plan === 'circle' ? 'Study Circle' : plan === 'pro' ? 'StudyNest Pro' : 'Free';
+    const note = paid ? (status === 'past_due' ? 'Payment needs attention' : row.current_period_end ? 'Renews ' + new Date(row.current_period_end).toLocaleDateString() : 'Active') : status === 'past_due' ? 'Past due' : status === 'canceled' ? 'Canceled' : 'Core tools are free forever';
+    el.innerHTML = '<b style="color:var(--text);">' + escapeHtml(label) + '</b> · ' + escapeHtml(note);
+    aiAccountLimit = plan === 'circle' ? 20000 : plan === 'pro' ? 5000 : AI_DAILY_LIMIT;
+    if (paid) analyticsEvent('plan_active', { plan });
+  } catch (e) {
+    el.textContent = 'Free plan · paid features activate after the launch database update.';
+    aiAccountLimit = AI_DAILY_LIMIT;
+  }
+}
+async function startCheckout(plan) {
+  plan = String(plan || '');
+  if (!['pro', 'circle'].includes(plan)) return;
+  if (!currentUser || !SB.ready || !launchBearer()) {
+    storeSet('pending_plan', plan);
+    showToast('Sign in with your cloud account to continue to secure checkout');
+    return;
+  }
+  try {
+    const d = await launchFetch('/api/checkout', { method: 'POST', body: { plan } });
+    if (d && d.url && /^https:\/\//.test(d.url)) {
+      analyticsEvent('checkout_start', { plan });
+      window.location.href = d.url;
+    } else showToast((d && d.error) || 'Checkout is being enabled — email us for founding-member access.');
+  } catch (e) { showToast(e.message || 'Checkout is unavailable right now'); }
+}
+async function openBillingPortal() {
+  if (!launchBearer()) { showToast('Sign in with your cloud account to manage billing'); return; }
+  try {
+    const d = await launchFetch('/api/portal', { method: 'POST', body: {} });
+    if (d && d.url && /^https:\/\//.test(d.url)) window.location.href = d.url;
+    else showToast((d && d.error) || 'No billing account yet. Upgrade first.');
+  } catch (e) { showToast(e.message || 'Billing portal is unavailable right now'); }
+}
+
+// ---- Password recovery ----
+function forgotPasswordModal() {
+  const hint = (document.getElementById('loginUser') || {}).value || (currentUser && currentUser.email) || '';
+  openModal('<div class="modal-title">🔑 Reset your password</div>' +
+    '<div style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">We will send a secure reset link to your email. Never share it with anyone.</div>' +
+    '<input class="inp" id="resetEmail" type="email" placeholder="you@example.com" value="' + escapeHtml(hint) + '">' +
+    '<button class="btn btn-primary w-full mt-8" onclick="sendPasswordReset()">Send reset link</button>' +
+    '<button class="btn btn-ghost w-full mt-8" onclick="closeModalDirect()">Cancel</button>');
+}
+async function sendPasswordReset() {
+  const email = String(($id('resetEmail') || {}).value || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Enter a valid email address'); return; }
+  await sbCfg();
+  if (!SB.ready) { showToast('Account services are unavailable right now'); return; }
+  try {
+    if (supabaseAuth && supabaseAuth.auth && supabaseAuth.auth.resetPasswordForEmail) {
+      const out = await supabaseAuth.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/?reset=1' });
+      if (out && out.error) throw new Error(out.error.message || 'Could not send reset link');
+    } else {
+      const r = await fetch(SB.url + '/auth/v1/recover', {
+        method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d && d.message) || 'Could not send reset link'); }
+    }
+    showToast('Reset link sent — check your inbox');
+    closeModalDirect();
+  } catch (e) { showToast(e.message || 'Could not send the reset link'); }
+}
+function passwordResetModal() {
+  openModal('<div class="modal-title">🔑 Choose a new password</div>' +
+    '<div style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">Use at least 6 characters. This link can only be used once.</div>' +
+    '<input class="inp" id="newPass" type="password" placeholder="New password">' +
+    '<input class="inp" id="newPass2" type="password" placeholder="Confirm password">' +
+    '<button class="btn btn-primary w-full mt-8" onclick="submitNewPassword()">Save new password</button>' +
+    '<button class="btn btn-ghost w-full mt-8" onclick="closeModalDirect()">Later</button>');
+}
+async function submitNewPassword() {
+  const a = ($id('newPass') || {}).value || '', b = ($id('newPass2') || {}).value || '';
+  if (a.length < 6) { showToast('Use at least 6 characters'); return; }
+  if (a !== b) { showToast('The two passwords do not match'); return; }
+  await sbCfg();
+  if (!SB.ready || !launchBearer()) { showToast('Your reset session expired — request a new link'); return; }
+  try {
+    if (supabaseAuth && supabaseAuth.auth && supabaseAuth.auth.updateUser) {
+      const out = await supabaseAuth.auth.updateUser({ password: a });
+      if (out && out.error) throw new Error(out.error.message || 'Could not save password');
+    } else {
+      const r = await fetch(SB.url + '/auth/v1/user', {
+        method: 'PUT', headers: { apikey: SB.key, Authorization: launchBearer(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: a })
+      });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d && d.message) || 'Could not save password'); }
+    }
+    cleanQuery(['reset']);
+    closeModalDirect();
+    showToast('Password updated — you are signed in ✅');
+    analyticsEvent('password_reset', {});
+  } catch (e) { showToast(e.message || 'Could not update your password'); }
+}
+
+// ---- Recorded terms consent ----
+async function recordTermsAcceptance(uid) {
+  if (!uid || !SB.ready || !SB.key) return false;
+  try {
+    const r = await fetch(SB.url + '/rest/v1/terms_acceptance', {
+      method: 'POST',
+      headers: {
+        apikey: SB.key, Authorization: launchBearer() || ('Bearer ' + SB.key),
+        'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal'
+      },
+      body: JSON.stringify({ user_id: uid, version: TERMS_VERSION })
+    });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+// ---- Launch links from pricing emails, Stripe redirects and recovery links ----
+async function handleLaunchParams() {
+  const q = new URLSearchParams(window.location.search);
+  const checkout = q.get('checkout');
+  if (checkout === 'success') {
+    showToast('Payment received — activating your plan ✨');
+    analyticsEvent('checkout_success', {});
+    cleanQuery(['checkout', 'session_id']);
+    setTimeout(() => refreshPlan(), 1200);
+  } else if (checkout === 'cancel') {
+    showToast('Checkout cancelled — no charge was made');
+    cleanQuery(['checkout']);
+  }
+  const fromPricing = q.get('plan');
+  if (['pro', 'circle'].includes(fromPricing)) {
+    storeSet('pending_plan', fromPricing);
+    cleanQuery(['plan']);
+  }
+  const recovery = q.get('reset') === '1' || /[?&#]type=recovery/.test(window.location.hash || '');
+  if (recovery && !sessionStorage.getItem('sn_reset_shown')) {
+    sessionStorage.setItem('sn_reset_shown', '1');
+    passwordResetModal();
+  }
+  const pending = storeGet('pending_plan');
+  if (pending && currentUser && SB.ready && launchBearer()) {
+    storeSet('pending_plan', null);
+    setTimeout(() => startCheckout(pending), 250);
+  }
+}
+
+// ---- Weekly digest ----
+function digestKey() { return 'digest_' + (localStorage.getItem('sb_uid') || (currentUser && currentUser.username) || 'anon'); }
+async function toggleDigest(on) {
+  on = !!on;
+  storeSet(digestKey(), on);
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try {
+      await fetch(SB.url + '/rest/v1/digest_settings?on_conflict=user_id', {
+        method: 'POST',
+        headers: {
+          apikey: SB.key, Authorization: launchBearer(), 'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ user_id: uid, enabled: on })
+      });
+    } catch (e) {}
+  }
+  showToast(on ? 'Weekly progress digest is on 📬' : 'Weekly digest is off');
+}
+async function refreshDigestOptIn() {
+  const el = $id('digestOptIn'); if (!el) return;
+  let val = !!storeGet(digestKey());
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try {
+      const rows = await sbGet('digest_settings', 'select=enabled&user_id=eq.' + encodeURIComponent(uid));
+      if (rows && rows.length) { val = !!rows[0].enabled; storeSet(digestKey(), val); }
+    } catch (e) {}
+  }
+  el.checked = val;
+}
+async function sendDigestNow() {
+  if (!launchBearer()) { showToast('Sign in with your cloud account to email a digest'); return; }
+  try {
+    const d = await launchFetch('/api/digest', { method: 'POST', body: { now: true } });
+    if (d.ok) showToast('Digest sent to your email 📬');
+    else if (d.skipped) showToast('Email delivery is being enabled — in-app alerts always work');
+    else showToast((d && d.error) || 'Could not send the digest');
+  } catch (e) { showToast(e.message || 'Could not send the digest'); }
+}
+
+// ---- Web Push ----
+function urlB64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const raw = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(raw);
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+async function refreshPushStatus() {
+  const el = $id('pushInfo'); if (!el) return;
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') {
+      el.textContent = 'Browser notifications are not supported in this browser. In-app 🔔 alerts still work.'; return;
+    }
+    const cfg = await launchFetch('/api/push-config');
+    if (!cfg || !cfg.enabled || !cfg.vapidPublicKey) {
+      el.textContent = 'Browser alerts are being enabled. In-app 🔔 alerts already work.'; return;
+    }
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    const permission = Notification.permission;
+    el.textContent = sub && permission === 'granted' ? 'Browser notifications are on 🔔' :
+      permission === 'denied' ? 'Notifications are blocked in your browser settings. In-app 🔔 alerts still work.' : 'Browser notifications are off.';
+  } catch (e) { el.textContent = 'Browser notification status is unavailable. In-app 🔔 alerts still work.'; }
+}
+async function enablePush() {
+  if (!currentUser) { showToast('Sign in first'); return; }
+  if (!launchBearer()) { showToast('Sign in with your cloud account to save alerts'); return; }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined') {
+    showToast('This browser cannot show push alerts. In-app 🔔 alerts still work.'); return;
+  }
+  try {
+    const cfg = await launchFetch('/api/push-config');
+    if (!cfg || !cfg.enabled || !cfg.vapidPublicKey) { showToast('Browser alerts are being enabled — in-app 🔔 alerts already work'); return; }
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') { showToast('Notifications stayed off — in-app 🔔 alerts still work'); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(cfg.vapidPublicKey) });
+    const d = await launchFetch('/api/push-subscribe', { method: 'POST', body: { subscription: sub.toJSON ? sub.toJSON() : sub } });
+    if (!d || !d.ok) throw new Error((d && d.error) || 'Could not save this device');
+    showToast('Browser notifications are on 🔔');
+    analyticsEvent('push_enabled', {});
+    await refreshPushStatus();
+  } catch (e) { showToast(e.message || 'Could not enable browser notifications'); }
+}
+async function sendTestPush() {
+  if (!launchBearer()) { showToast('Sign in with your cloud account first'); return; }
+  try {
+    const d = await launchFetch('/api/push-send', { method: 'POST', body: { title: 'StudyNest test 🔔', body: 'Browser alerts are working. Now get back to that chapter!', url: '/' } });
+    if (d.ok) showToast('Test alert sent 🔔');
+    else if (d.skipped) showToast('Browser alerts are being enabled — in-app 🔔 alerts already work');
+    else showToast('No device is subscribed yet — tap Enable browser notifications');
+  } catch (e) { showToast(e.message || 'Could not send a test alert'); }
+}
+
+// ---- Optional monitoring and analytics (never send study content) ----
+function initMonitoring() {
+  if (sentryInstalled) return;
+  sentryInstalled = true;
+  if (!launchCfg().sentryDsn) return;
+  window.addEventListener('error', e => sentryCapture(e.error || e.message, 'page_error'));
+  window.addEventListener('unhandledrejection', e => sentryCapture(e.reason, 'unhandled_rejection'));
+}
+function sentryCapture(err, kind) {
+  try {
+    const dsn = launchCfg().sentryDsn;
+    if (!dsn) return;
+    const u = new URL(dsn), project = u.pathname.replace(/^\//, '').split('/')[0], key = decodeURIComponent(u.username || '');
+    if (!project || !key) return;
+    const now = new Date().toISOString();
+    const msg = String((err && (err.message || err.reason || err)) || err || 'Unknown error').slice(0, 1000);
+    const event = {
+      message: { formatted: msg }, level: 'error',
+      tags: { kind: String(kind || 'error').slice(0, 40), environment: 'production', release: '2026-11-30' },
+      request: { url: location.pathname }
+    };
+    const envelope = JSON.stringify({ dsn, event_id: uid().replace(/-/g, ''), timestamp: now, sent_at: now }) + '\n' +
+      JSON.stringify({ type: 'event', content_type: 'application/json' }) + '\n' + JSON.stringify(event);
+    fetch(u.origin + '/api/' + project + '/envelope/', { method: 'POST', headers: { 'content-type': 'application/x-sentry-envelope' }, body: envelope, keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+async function analyticsEvent(event, extra) {
+  try {
+    const aid = launchCfg().analyticsId;
+    if (!aid) return;
+    const body = JSON.stringify({
+      aid: String(aid).slice(0, 80), event: String(event || 'event').slice(0, 60),
+      page: String((extra && extra.page) || location.pathname).slice(0, 120),
+      plan: extra && extra.plan ? String(extra.plan).slice(0, 20) : '', ts: Date.now()
+    });
+    if (navigator.sendBeacon && typeof Blob === 'function') navigator.sendBeacon('/api/analytics', new Blob([body], { type: 'application/json' }));
+    else fetch('/api/analytics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
+  } catch (e) {}
+}
+
+// ---- First-run onboarding ----
+function maybeOnboarding() {
+  const uid = localStorage.getItem('sb_uid') || currentUser.username;
+  if (storeGet('onboarded_' + uid) || storeGet('onboard_seen_' + uid)) return;
+  storeSet('onboard_seen_' + uid, true);
+  setTimeout(() => onboardingStep(0), 900);
+}
+function onboardingStart() { onboardingStep(0); }
+function onboardingStep(n) {
+  if (!currentUser) return;
+  const e = currentUser.edu || {};
+  const opts = a => a.map(x => '<option' + (x === e.cls || x === e.hours ? ' selected' : '') + '>' + escapeHtml(x) + '</option>').join('');
+  const steps = [
+    '<div class="modal-title">👋 Let’s set up your StudyNest</div><div style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Step 1 of 3 — this makes your plan and AI answers fit you.</div>' +
+      '<div style="font-size:.76rem;margin:8px 0 4px;">Your class</div><select class="inp" id="onbCls">' + opts(EDU.cls) + '</select>' +
+      '<div style="font-size:.76rem;margin:10px 0 4px;">Study time each day</div><select class="inp" id="onbHours">' + opts(['Under 1 hour', '1–2 hours', '2–4 hours', '4–6 hours', '6+ hours']) + '</select>',
+    '<div class="modal-title">🎯 Pick a starting goal</div><div style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Step 2 of 3 — you can change this any time.</div>' +
+      '<select class="inp" id="onbGoal"><option value="30">30 minutes of focus a day</option><option value="45" selected>45 minutes of focus a day</option><option value="60">1 hour of focus a day</option></select>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-size:.78rem;margin-top:12px;"><input type="checkbox" id="onbDigest" checked style="accent-color:var(--accent);"> Email me a weekly progress digest</label>',
+    '<div class="modal-title">🔔 Stay in the loop</div><div style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Step 3 of 3 — in-app alerts always work, even without email.</div>' +
+      '<div class="card" style="margin:0 0 10px;"><div style="font-size:.82rem;line-height:1.7;">📚 Notes, homework and streaks sync to your account.<br>🃏 Flashcards come back on the day you are most likely to forget them.<br>🗺️ The syllabus tracker keeps your chapters in one place.</div></div>' +
+      '<button class="btn btn-ghost w-full" onclick="enablePush()">Turn on browser alerts (optional)</button>'
+  ];
+  openModal((steps[n] || steps[0]) +
+    '<div style="display:flex;gap:8px;margin-top:14px;">' +
+    (n > 0 ? '<button class="btn btn-ghost" style="flex:1;" onclick="onboardingStep(' + (n - 1) + ')">Back</button>' : '<button class="btn btn-ghost" style="flex:1;" onclick="onboardingSkip()">Skip</button>') +
+    '<button class="btn btn-accent" style="flex:1;" onclick="onboardingNext(' + n + ')">' + (n === 2 ? 'Finish 🚀' : 'Next') + '</button></div>');
+}
+function onboardingNext(n) {
+  if (n === 0) {
+    const cls = ($id('onbCls') || {}).value || '', hours = ($id('onbHours') || {}).value || '';
+    currentUser.edu = Object.assign({}, currentUser.edu, { cls, hours });
+    const users = storeGet('users') || {};
+    if (users[currentUser.username]) { users[currentUser.username].edu = currentUser.edu; storeSet('users', users); }
+    try { eduRender(currentUser); } catch (e) {}
+  } else if (n === 1) {
+    goalSet('focus', parseInt(($id('onbGoal') || {}).value, 10) || 45);
+    const want = !!($id('onbDigest') || {}).checked;
+    if (want !== !!storeGet(digestKey())) toggleDigest(want);
+  } else {
+    const uid = localStorage.getItem('sb_uid') || currentUser.username;
+    storeSet('onboarded_' + uid, true);
+    closeModalDirect();
+    showToast('You are all set — happy studying 🚀');
+    return;
+  }
+  onboardingStep(n + 1);
+}
+function onboardingSkip() {
+  const uid = localStorage.getItem('sb_uid') || currentUser.username;
+  storeSet('onboarded_' + uid, true);
+  closeModalDirect();
+}
+
+// ---- Device storage meter ----
+async function renderStorageMeter() {
+  const info = $id('storageInfo'), bar = $id('storageBar'); if (!info) return;
+  try {
+    let used = 0, quota = 0, source = 'device cache';
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      used = Number(est.usage) || 0; quota = Number(est.quota) || 0; source = 'browser storage';
+    } else {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (k.indexOf('sn_') === 0) used += (k.length + (localStorage.getItem(k) || '').length) * 2;
+      }
+      quota = 5 * 1024 * 1024; source = 'local cache (5 MB guide)';
+    }
+    const mb = n => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
+    const pct = quota ? Math.min(100, Math.round(used / quota * 100)) : 0;
+    info.textContent = mb(used) + (quota ? ' of ' + mb(quota) + ' · ' + pct + '% used' : '') + ' · ' + source;
+    if (bar) bar.style.width = pct + '%';
+  } catch (e) { info.textContent = 'Storage usage is unavailable in this browser.'; }
+}
+
+// ---- Syllabus tracker + shared class tools ----
+let syllabusTab = 'chapters';
+function syllabusTabSet(t) { syllabusTab = t; renderSyllabus(); }
+function syllabusUser() { return localStorage.getItem('sb_uid') || (currentUser && currentUser.username) || 'local'; }
+function syllabusLocal(key) { return storeGet('sn_local_' + key + '_' + syllabusUser()) || []; }
+function syllabusLocalSet(key, rows) { storeSet('sn_local_' + key + '_' + syllabusUser(), rows); }
+async function syllabusLoad(key, table, cols) {
+  if (localStorage.getItem('sb_uid') && SB.ready && launchBearer()) {
+    try {
+      const rows = await sbGet(table, 'select=' + cols + '&user_id=eq.' + encodeURIComponent(localStorage.getItem('sb_uid')));
+      if (Array.isArray(rows)) { syllabusLocalSet(key, rows); return rows; }
+    } catch (e) {}
+  }
+  return syllabusLocal(key);
+}
+async function renderSyllabus() {
+  const root = $id('syllabusRoot'); if (!root || !currentUser) return;
+  const tab = (id, label) => '<button class="ai-mini-btn" style="' + (syllabusTab === id ? 'background:var(--accent);color:#000;' : '') + '" onclick="syllabusTabSet(\'' + id + '\')">' + label + '</button>';
+  root.innerHTML = '<div class="section-title">🗺️ Syllabus &amp; class</div><div style="display:flex;gap:6px;margin-bottom:12px;">' +
+    tab('chapters', '✅ Chapters') + tab('library', '📚 Class library') + tab('goals', '🎯 Group goals') + '</div><div id="syllabusBody"></div>';
+  if (syllabusTab === 'chapters') await syllabusChaptersUI();
+  else if (syllabusTab === 'library') await classLibraryUI();
+  else await groupGoalsUI();
+}
+async function syllabusChaptersUI() {
+  const el = $id('syllabusBody'); if (!el) return;
+  const rows = await syllabusLoad('syllabus', 'syllabus', 'subject,chapter,done');
+  const done = rows.filter(r => r.done).length, pct = rows.length ? Math.round(done / rows.length * 100) : 0;
+  const subjects = Array.from(new Set(rows.map(r => r.subject))).slice(0, 12);
+  el.innerHTML = '<div class="card"><div style="font-weight:700;">Your chapters</div>' +
+    '<div style="font-size:.78rem;color:var(--muted);margin:4px 0 8px;">' + done + ' of ' + rows.length + ' complete</div>' +
+    '<div style="height:6px;background:var(--border);border-radius:5px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--accent);"></div></div>' +
+    '<input class="inp" id="sylSubject" list="sylSubjects" placeholder="Subject (e.g. Chemistry)" style="margin:10px 0 8px;">' +
+    '<datalist id="sylSubjects">' + studySubjects(studyEdu()).map(s => '<option value="' + escapeHtml(s) + '"></option>').join('') + '</datalist>' +
+    '<input class="inp" id="sylChapter" placeholder="Chapter or topic" style="margin-bottom:8px;">' +
+    '<button class="btn btn-accent w-full" onclick="syllabusAdd()">Add chapter</button></div>' +
+    '<div class="card mt-12"><div style="font-weight:600;margin-bottom:8px;">All chapters</div>' +
+    (rows.length ? rows.slice().sort((a, b) => String(a.subject).localeCompare(String(b.subject))).map(r =>
+      '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:.82rem;">' +
+      '<input type="checkbox" ' + (r.done ? 'checked' : '') + ' style="accent-color:var(--accent);" onchange="syllabusToggle(\'' + launchEnc(r.subject) + '\',\'' + launchEnc(r.chapter) + '\',this.checked)">' +
+      '<span style="flex:1;' + (r.done ? 'opacity:.55;text-decoration:line-through;' : '') + '"><b>' + escapeHtml(r.subject) + '</b> · ' + escapeHtml(r.chapter) + '</span>' +
+      '<button class="ai-mini-btn" onclick="syllabusDelete(\'' + launchEnc(r.subject) + '\',\'' + launchEnc(r.chapter) + '\')">🗑️</button></div>').join('') :
+      '<div style="color:var(--muted);font-size:.82rem;">No chapters yet. Add your first subject above.</div>') +
+    (subjects.length ? '<div style="font-size:.72rem;color:var(--muted);margin-top:10px;">Subjects: ' + subjects.map(escapeHtml).join(', ') + '</div>' : '') + '</div>';
+}
+async function syllabusWrite(row) {
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try {
+      await fetch(SB.url + '/rest/v1/syllabus?on_conflict=user_id,subject,chapter', {
+        method: 'POST', headers: {
+          apikey: SB.key, Authorization: launchBearer(), 'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        }, body: JSON.stringify([Object.assign({ user_id: uid }, row)])
+      });
+      return;
+    } catch (e) {}
+  }
+  const rows = syllabusLocal('syllabus');
+  const i = rows.findIndex(r => r.subject === row.subject && r.chapter === row.chapter);
+  if (i >= 0) rows[i] = Object.assign({}, rows[i], row); else rows.push(row);
+  syllabusLocalSet('syllabus', rows);
+}
+async function syllabusAdd() {
+  const subject = String(($id('sylSubject') || {}).value || '').trim(), chapter = String(($id('sylChapter') || {}).value || '').trim();
+  if (!subject || !chapter) { showToast('Add a subject and a chapter'); return; }
+  await syllabusWrite({ subject: subject.slice(0, 80), chapter: chapter.slice(0, 160), done: false });
+  showToast('Chapter added ✓'); syllabusChaptersUI();
+}
+async function syllabusToggle(s, c, done) {
+  await syllabusWrite({ subject: decodeURIComponent(s), chapter: decodeURIComponent(c), done: !!done });
+  syllabusChaptersUI();
+}
+async function syllabusDelete(s, c) {
+  const subject = decodeURIComponent(s), chapter = decodeURIComponent(c), uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try {
+      await fetch(SB.url + '/rest/v1/syllabus?user_id=eq.' + encodeURIComponent(uid) + '&subject=eq.' + encodeURIComponent(subject) + '&chapter=eq.' + encodeURIComponent(chapter),
+        { method: 'DELETE', headers: { apikey: SB.key, Authorization: launchBearer() } });
+      syllabusChaptersUI(); return;
+    } catch (e) {}
+  }
+  syllabusLocalSet('syllabus', syllabusLocal('syllabus').filter(r => !(r.subject === subject && r.chapter === chapter)));
+  syllabusChaptersUI();
+}
+async function classLibraryUI() {
+  const el = $id('syllabusBody'); if (!el) return;
+  let rows = syllabusLocal('classlib');
+  if (SB.ready && launchBearer()) {
+    try { const r = await sbGet('class_libraries', 'select=*&order=created_at.desc&limit=100'); if (Array.isArray(r)) { rows = r; syllabusLocalSet('classlib', r); } } catch (e) {}
+  }
+  const mine = uid => localStorage.getItem('sb_uid') && String(uid || '') === localStorage.getItem('sb_uid');
+  el.innerHTML = '<div class="card"><div style="font-weight:700;">Shared class library</div>' +
+    '<div style="font-size:.78rem;color:var(--muted);margin:4px 0 10px;">Useful links your class can reuse. No illegal copyrighted uploads.</div>' +
+    '<input class="inp" id="clClass" placeholder="Class / group name" style="margin-bottom:8px;">' +
+    '<input class="inp" id="clTitle" placeholder="Link title" style="margin-bottom:8px;">' +
+    '<input class="inp" id="clUrl" placeholder="https://..." style="margin-bottom:8px;">' +
+    '<button class="btn btn-accent w-full" onclick="classLibraryAdd()">Share link</button></div>' +
+    '<div class="card mt-12"><div style="font-weight:600;margin-bottom:8px;">Shared links</div>' +
+    (rows.length ? rows.map(r => '<div style="padding:8px 0;border-top:1px solid var(--border);font-size:.82rem;">' +
+      '<div><b>' + escapeHtml(r.title) + '</b> <span style="color:var(--muted);">· ' + escapeHtml(r.class_name) + '</span></div>' +
+      '<a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:.75rem;word-break:break-all;">' + escapeHtml(r.url) + '</a>' +
+      (mine(r.owner_id) ? ' <button class="ai-mini-btn" onclick="classLibraryDelete(\'' + escapeHtml(r.id) + '\')">🗑️</button>' : '') + '</div>').join('') :
+      '<div style="color:var(--muted);font-size:.82rem;">No shared links yet.</div>') + '</div>';
+}
+async function classLibraryAdd() {
+  const class_name = String(($id('clClass') || {}).value || '').trim(), title = String(($id('clTitle') || {}).value || '').trim(), url = String(($id('clUrl') || {}).value || '').trim();
+  if (!class_name || !title || !/^https?:\/\/[^\s]+\.[^\s]+$/.test(url)) { showToast('Add a class, title and valid http(s) link'); return; }
+  const row = { class_name: class_name.slice(0, 80), title: title.slice(0, 120), url: url.slice(0, 600), kind: 'link' };
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try { await sbInsert('class_libraries', Object.assign({ owner_id: uid }, row)); showToast('Link shared with your class ✓'); classLibraryUI(); return; } catch (e) {}
+  }
+  const rows = syllabusLocal('classlib'); rows.unshift(Object.assign({ id: uid(), owner_id: uid, created_at: new Date().toISOString() }, row));
+  syllabusLocalSet('classlib', rows.slice(0, 100)); showToast('Link saved on this device ✓'); classLibraryUI();
+}
+async function classLibraryDelete(id) {
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try { await sbDelete('class_libraries', 'id=eq.' + encodeURIComponent(id) + '&owner_id=eq.' + encodeURIComponent(uid)); classLibraryUI(); return; } catch (e) {}
+  }
+  syllabusLocalSet('classlib', syllabusLocal('classlib').filter(r => r.id !== id)); classLibraryUI();
+}
+async function groupGoalsUI() {
+  const el = $id('syllabusBody'); if (!el) return;
+  let rows = syllabusLocal('groupgoals');
+  if (SB.ready && launchBearer()) {
+    try { const r = await sbGet('group_goals', 'select=*&order=created_at.desc&limit=100'); if (Array.isArray(r)) { rows = r; syllabusLocalSet('groupgoals', r); } } catch (e) {}
+  }
+  const mine = uid => localStorage.getItem('sb_uid') && String(uid || '') === localStorage.getItem('sb_uid');
+  el.innerHTML = '<div class="card"><div style="font-weight:700;">Group goals</div>' +
+    '<div style="font-size:.78rem;color:var(--muted);margin:4px 0 10px;">Shared targets, e.g. “50 practice questions this week”.</div>' +
+    '<input class="inp" id="ggClass" placeholder="Class / group name" style="margin-bottom:8px;">' +
+    '<input class="inp" id="ggTitle" placeholder="Goal" style="margin-bottom:8px;">' +
+    '<input class="inp" id="ggTarget" type="number" min="1" max="10000" placeholder="Target" style="margin-bottom:8px;">' +
+    '<button class="btn btn-accent w-full" onclick="groupGoalsAdd()">Create goal</button></div>' +
+    '<div class="card mt-12"><div style="font-weight:600;margin-bottom:8px;">Everyone’s goals</div>' +
+    (rows.length ? rows.map(r => '<div style="padding:8px 0;border-top:1px solid var(--border);font-size:.82rem;">' +
+      '<div><b>' + escapeHtml(r.title) + '</b> · ' + escapeHtml(r.class_name) + '</div>' +
+      '<div style="font-size:.75rem;color:var(--muted);margin:3px 0;">' + Number(r.progress || 0) + ' / ' + Number(r.target || 1) + '</div>' +
+      '<div style="height:5px;background:var(--border);border-radius:4px;overflow:hidden;"><div style="height:100%;width:' + Math.min(100, Math.round((r.progress || 0) / (r.target || 1) * 100)) + '%;background:var(--accent);"></div></div>' +
+      '<div style="display:flex;gap:6px;margin-top:6px;"><button class="ai-mini-btn" onclick="groupGoalsBump(\'' + escapeHtml(r.id) + '\')">+1 progress</button>' +
+      (mine(r.owner_id) ? '<button class="ai-mini-btn" onclick="groupGoalsDelete(\'' + escapeHtml(r.id) + '\')">🗑️</button>' : '') + '</div></div>').join('') :
+      '<div style="color:var(--muted);font-size:.82rem;">No group goals yet.</div>') + '</div>';
+}
+async function groupGoalsAdd() {
+  const class_name = String(($id('ggClass') || {}).value || '').trim(), title = String(($id('ggTitle') || {}).value || '').trim();
+  const target = parseInt(($id('ggTarget') || {}).value, 10);
+  if (!class_name || !title || !(target > 0)) { showToast('Add a group, goal and positive target'); return; }
+  const row = { class_name: class_name.slice(0, 80), title: title.slice(0, 120), target: Math.min(10000, target), progress: 0 };
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try { await sbInsert('group_goals', Object.assign({ owner_id: uid }, row)); showToast('Group goal created 🎯'); groupGoalsUI(); return; } catch (e) {}
+  }
+  const rows = syllabusLocal('groupgoals'); rows.unshift(Object.assign({ id: uid(), owner_id: uid, created_at: new Date().toISOString() }, row));
+  syllabusLocalSet('groupgoals', rows.slice(0, 100)); showToast('Goal saved on this device ✓'); groupGoalsUI();
+}
+async function groupGoalsBump(id) {
+  const rows = syllabusLocal('groupgoals'), row = rows.find(r => r.id === id); if (!row) return;
+  const progress = Math.min(Number(row.target || 1), Number(row.progress || 0) + 1);
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer() && String(row.owner_id || '') === uid) {
+    try { await sbPatch('group_goals', 'id=eq.' + encodeURIComponent(id), { progress }); } catch (e) {}
+  }
+  row.progress = progress; syllabusLocalSet('groupgoals', rows); groupGoalsUI();
+}
+async function groupGoalsDelete(id) {
+  const uid = localStorage.getItem('sb_uid');
+  if (uid && SB.ready && launchBearer()) {
+    try { await sbDelete('group_goals', 'id=eq.' + encodeURIComponent(id) + '&owner_id=eq.' + encodeURIComponent(uid)); groupGoalsUI(); return; } catch (e) {}
+  }
+  syllabusLocalSet('groupgoals', syllabusLocal('groupgoals').filter(r => r.id !== id)); groupGoalsUI();
 }
 
 // ===== TOAST =====

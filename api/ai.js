@@ -526,6 +526,58 @@ function validate(payload) {
   return '';
 }
 
+// ---- Per-account daily quota (server-side) ----
+// Only active when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are configured and the
+// browser sends a Supabase bearer token. Missing configuration is deliberately
+// non-fatal so the AI keeps working on older deployments and in local tests.
+const AI_PLAN_LIMITS = { free: 600, pro: 5000, circle: 20000 };
+async function quotaFetch(url, opts, ms) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 7000);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ac.signal }, opts || {}));
+    const text = await r.text(); let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) {}
+    return { ok: r.ok, status: r.status, data };
+  } catch (e) { return { ok: false, status: 599, data: null }; }
+  finally { clearTimeout(t); }
+}
+async function enforceQuota(req, E) {
+  const h = req.headers || {}, auth = String(h.authorization || '');
+  if (!auth.startsWith('Bearer ')) return { ok: true, skipped: true };
+  const url = String(E.SUPABASE_URL || E.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const service = String(E.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!url || !service) return { ok: true, skipped: true };
+  const anon = String(E.SUPABASE_ANON_KEY || E.SUPABASE_PUBLISHABLE_KEY || service);
+  const token = auth.slice(7);
+  try {
+    const who = await quotaFetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth } });
+    if (!who.ok || !who.data || !who.data.id) return { ok: false, status: 401, message: 'Session expired — sign in again to use the AI tutor.' };
+    const uid = who.data.id, hdr = { apikey: service, Authorization: 'Bearer ' + service, 'Content-Type': 'application/json' };
+    const ent = await quotaFetch(url + '/rest/v1/entitlements?select=plan,status&user_id=eq.' + encodeURIComponent(uid), { headers: hdr });
+    if (!ent.ok) return { ok: true, skipped: true };   // migration not run yet
+    const row = (Array.isArray(ent.data) && ent.data[0]) || {};
+    const paid = row.status === 'active' && ['pro', 'circle'].includes(row.plan);
+    const plan = paid ? row.plan : 'free';
+    let limit = AI_PLAN_LIMITS[plan];
+    const custom = await quotaFetch(url + '/rest/v1/user_quotas?select=daily_limit&user_id=eq.' + encodeURIComponent(uid), { headers: hdr });
+    const adminLimit = custom.ok && Array.isArray(custom.data) && Number(custom.data[0] && custom.data[0].daily_limit);
+    if (adminLimit > 0) limit = Math.min(100000, adminLimit);
+    const day = new Date().toISOString().slice(0, 10);
+    const usedRow = await quotaFetch(url + '/rest/v1/user_quota_usage?select=used&user_id=eq.' + encodeURIComponent(uid) + '&day=eq.' + day, { headers: hdr });
+    const used = (usedRow.ok && Array.isArray(usedRow.data) && Number(usedRow.data[0] && usedRow.data[0].used)) || 0;
+    if (used >= limit) {
+      return { ok: false, status: 429, message: 'You have used today\'s ' + limit + ' AI questions. The limit resets tomorrow; Pro and Study Circle include more.' };
+    }
+    await quotaFetch(url + '/rest/v1/user_quota_usage?on_conflict=user_id,day', {
+      method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, hdr),
+      body: JSON.stringify({ user_id: uid, day, used: used + 1 })
+    }, 5000);
+    return { ok: true, uid, plan, used: used + 1, limit };
+  } catch (e) {
+    return { ok: true, skipped: true };   // never take the tutor down for a quota outage
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   const E = process.env, h = req.headers || {};
@@ -547,6 +599,9 @@ module.exports = async function handler(req, res) {
   if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch (e) { payload = null; } }
   const bad = validate(payload);
   if (bad) return res.status(400).json({ error: { message: bad } });
+  const quota = await enforceQuota(req, E);
+  if (!quota.ok) return res.status(quota.status).json({ error: { message: quota.message, details: 'Daily per-account AI quota' } });
+  if (quota.limit) res.setHeader('x-studynest-ai-limit', String(quota.limit));
   const sink = { started: false, send(o) {
     if (!this.started) { this.started = true; res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' }); }
     res.write('data: ' + JSON.stringify(o) + '\n\n');

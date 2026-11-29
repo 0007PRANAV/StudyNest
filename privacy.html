@@ -33,13 +33,29 @@ p,li{color:#cbd5e1}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
 .yes{color:#22c55e}.no{color:var(--muted)}
 .btn{display:inline-block;background:var(--accent);color:#04120f;font-weight:800;padding:11px 20px;border-radius:12px;margin-top:14px}
 .btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn2{display:inline-block;background:transparent;color:var(--accent);font-weight:700;padding:10px 18px;border-radius:12px;margin-top:14px;border:1px solid rgba(0,245,200,.35)}
+.btn2:hover{text-decoration:none;background:rgba(0,245,200,.08)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.proof div{background:#111c33;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.proof b{display:block;color:var(--accent);font-size:1.15rem}
+.proof span{font-size:.78rem;color:var(--muted)}
+.status-grid{display:grid;gap:12px}
+.status-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111c33;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.status-item .label{font-weight:600}
+.status-item .desc{font-size:.8rem;color:var(--muted);font-weight:400}
+.pill{font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:rgba(34,197,94,.15);color:#22c55e}
+.pill.bad{background:rgba(148,163,184,.15);color:#94a3b8}
+.pill.wait{background:rgba(251,191,36,.12);color:#fbbf24}
 footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:var(--muted);font-size:.8rem;text-align:center}
 @media(max-width:620px){h1{font-size:1.5rem}.table{grid-template-columns:1.2fr repeat(3,1fr);font-size:.72rem}.table>div{padding:8px}}
 </style>
 
 </head><body>
 <header><div class="headin"><a class="brand" href="/">📚 StudyNest</a><nav>
-<a href="/pricing">Plans</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
+<a href="/pricing">Plans</a><a href="/changelog">Changelog</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
 </nav></div></header>
 <main class="wrap">
 <h1>Privacy Policy</h1><div class="updated">Last updated 29 November 2026</div>

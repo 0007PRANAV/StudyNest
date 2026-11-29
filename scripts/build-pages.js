@@ -31,6 +31,22 @@ p,li{color:#cbd5e1}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
 .yes{color:#22c55e}.no{color:var(--muted)}
 .btn{display:inline-block;background:var(--accent);color:#04120f;font-weight:800;padding:11px 20px;border-radius:12px;margin-top:14px}
 .btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn2{display:inline-block;background:transparent;color:var(--accent);font-weight:700;padding:10px 18px;border-radius:12px;margin-top:14px;border:1px solid rgba(0,245,200,.35)}
+.btn2:hover{text-decoration:none;background:rgba(0,245,200,.08)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.proof div{background:#111c33;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.proof b{display:block;color:var(--accent);font-size:1.15rem}
+.proof span{font-size:.78rem;color:var(--muted)}
+.status-grid{display:grid;gap:12px}
+.status-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111c33;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.status-item .label{font-weight:600}
+.status-item .desc{font-size:.8rem;color:var(--muted);font-weight:400}
+.pill{font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:rgba(34,197,94,.15);color:#22c55e}
+.pill.bad{background:rgba(148,163,184,.15);color:#94a3b8}
+.pill.wait{background:rgba(251,191,36,.12);color:#fbbf24}
 footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:var(--muted);font-size:.8rem;text-align:center}
 @media(max-width:620px){h1{font-size:1.5rem}.table{grid-template-columns:1.2fr repeat(3,1fr);font-size:.72rem}.table>div{padding:8px}}
 `;
@@ -50,7 +66,7 @@ function page(title, description, body, schema) {
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script>` : ''}
 </head><body>
 <header><div class="headin"><a class="brand" href="/">📚 StudyNest</a><nav>
-<a href="/pricing">Plans</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
+<a href="/pricing">Plans</a><a href="/changelog">Changelog</a><a href="/status">Status</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
 </nav></div></header>
 <main class="wrap">${body}
 <footer>© 2026 StudyNest · Built for students · Questions? <a href="mailto:${CONTACT}">${CONTACT}</a></footer>
@@ -112,24 +128,113 @@ const pricing = page('Plans & Pricing', 'Simple StudyNest plans — free core to
 <div>Shared class library &amp; group goals</div><div class="no">—</div><div class="no">—</div><div class="yes">✓</div>
 <div>Price</div><div class="yes">$0 forever</div><div>$4 / month</div><div>$9 / month</div>
 </div>
+<div class="card"><h2>Choose a plan</h2>
+<p>Checkout opens when enabled; email us for founding-member access. If checkout is available, you will be asked to sign in and StudyNest will start the secure checkout flow for the plan you picked.</p>
+<div class="cta-row">
+  <a class="btn" href="/?plan=pro">Choose Pro →</a>
+  <a class="btn2" href="/?plan=circle">Choose Study Circle →</a>
+</div>
+<p class="note"><b>Secure payments by Stripe.</b> Card data never touches StudyNest servers. StudyNest only receives payment status needed to manage your plan.</p>
+<p class="note">Need founding-member access now? <a href="mailto:${CONTACT}?subject=StudyNest%20founding%20member">Email us</a> with <b>Founding member</b> in the subject and your account username.</p>
+</div>
+<div class="card"><h2>Real product proof</h2>
+<p class="lead">No fake testimonials — just what StudyNest actually includes today.</p>
+<div class="proof">
+  <div><b>103</b><span>Library books</span></div>
+  <div><b>70</b><span>One-click PDFs</span></div>
+  <div><b>119</b><span>Badges to earn</span></div>
+  <div><b>70</b><span>Curated video lessons</span></div>
+  <div><b>Sync</b><span>Cross-device account data</span></div>
+</div>
+<p class="note">Used StudyNest? <a href="mailto:${CONTACT}?subject=StudyNest%20feedback">Real feedback welcome</a> — we’d love to hear what helped and what to improve.</p>
+</div>
 <div class="card"><h2>Questions students ask</h2>
 <h3>Can I use it for free?</h3><p>Yes. The free plan is not a trial — it stays free.</p>
 <h3>Will you show ads?</h3><p>No. We do not run ads on any plan.</p>
 <h3>Can I cancel?</h3><p>Anytime. See the <a href="/refund">Refund Policy</a>.</p>
-<h3>Do you take card details?</h3><p>No card data touches StudyNest. Payments are handled by our payment provider when checkout is enabled.</p>
-<h3>I'm a teacher or club — can I get a group plan?</h3><p>Yes. Email <a href="mailto:${CONTACT}">${CONTACT}</a> and we will set up a Study Circle for your group.</p>
+<h3>How do payments work?</h3><p>Checkout opens when enabled; email us for founding-member access. When enabled, payments are processed securely by Stripe and card data never touches StudyNest.</p>
+<h3>Do you take card details?</h3><p>No. StudyNest does not collect or store card numbers. Stripe handles payment details when checkout is enabled.</p>
+<h3>I'm a teacher or club — can I get a group plan?</h3><p>Yes. Email <a href="mailto:${CONTACT}?subject=StudyNest%20Study%20Circle">${CONTACT}</a> and we will set up a Study Circle for your group.</p>
 </div>
-<div class="card"><h2>Be a founding member</h2><p>Paid plans are being switched on gradually. If you want early access and founding-member pricing, email us with <b>Founding member</b> in the subject and your account username.</p>
-<a class="btn" href="mailto:${CONTACT}?subject=StudyNest%20founding%20member">Join the founding list →</a></div>
 `, {
   '@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
     ['Can I use StudyNest for free?', 'Yes. The free plan stays free and includes notes, homework, the library, videos, goals and badges.'],
     ['Does StudyNest show ads?', 'No. There are no ads on any plan.'],
-    ['Can I cancel a paid plan?', 'Yes, at any time, with access until the end of the paid period.']
+    ['Can I cancel a paid plan?', 'Yes, at any time, with access until the end of the paid period.'],
+    ['How do payments work?', 'Checkout opens when enabled; email us for founding-member access. When enabled, payments are processed securely by Stripe and card data never touches StudyNest.']
   ].map(x => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } }))
 });
 
-const files = { 'terms.html': terms, 'privacy.html': privacy, 'refund.html': refund, 'pricing.html': pricing };
+const changelog = page('Changelog', 'StudyNest product updates and launch notes.', `
+<h1>Changelog</h1><div class="updated">Product updates · Last updated ${DATE}</div>
+<div class="card"><p class="lead">Clear notes about what shipped, what changed, and what still depends on deployment configuration.</p></div>
+<h2>30 November 2026 — Launch batch</h2>
+<div class="card">
+  <ul>
+    <li><b>Account sync:</b> Study data syncs across devices for signed-in accounts, with local/offline cache support.</li>
+    <li><b>Payments:</b> Checkout and billing portal flows added for paid plans, with graceful fallback when payment keys are not configured.</li>
+    <li><b>Password recovery:</b> Account recovery flow for users who need to reset access.</li>
+    <li><b>Recorded terms consent:</b> Terms acceptance is recorded so account consent is auditable.</li>
+    <li><b>Weekly digest + Web Push:</b> Optional weekly summary and browser push notification support.</li>
+    <li><b>Spaced-repetition upgrades:</b> Improved review scheduling for better long-term retention.</li>
+    <li><b>Syllabus tracker:</b> Track syllabus progress alongside study plans and goals.</li>
+    <li><b>Shared class library + group goals:</b> Study Circle collaboration features for shared resources and goals.</li>
+    <li><b>Storage meter:</b> Visibility into storage usage for uploaded content.</li>
+    <li><b>Admin audit log + decline templates:</b> Better moderation traceability and faster review responses.</li>
+    <li><b>Status/health:</b> Public status page and health endpoint for configuration visibility.</li>
+    <li><b>Error monitoring/analytics hooks:</b> Optional hooks for monitoring and analytics when configured.</li>
+  </ul>
+</div>
+<div class="card"><h2>What's next</h2>
+<p>These are deployment steps, not app promises: verifying a Resend domain, configuring Stripe keys, generating VAPID keys for Web Push, and setting a Sentry DSN for error monitoring. StudyNest will only report those services as ready when their environment configuration is present and verified.</p>
+</div>
+`);
+
+const status = page('Status', 'StudyNest service status and configuration health checks.', `
+<h1>Status</h1><div class="updated">Live configuration checks · No secrets shown</div>
+<div class="card"><p class="lead">This page checks public health signals from StudyNest. It shows whether key integrations are configured, not internal URLs, keys, or secret values.</p></div>
+<div class="card">
+  <div id="status-grid" class="status-grid" aria-live="polite">
+    <div class="status-item"><div><div class="label">Checking status</div><div class="desc">Fetching public health information…</div></div><span class="pill wait">Checking</span></div>
+  </div>
+  <p id="status-note" class="note"></p>
+</div>
+<script>
+(function(){
+  var grid = document.getElementById('status-grid');
+  var note = document.getElementById('status-note');
+  var items = [
+    {key:'email', label:'Email delivery', desc:'Transactional email provider configuration'},
+    {key:'checkout', label:'Payments checkout', desc:'Stripe checkout/billing configuration'},
+    {key:'push', label:'Web Push', desc:'VAPID/Web Push configuration'},
+    {key:'supabase', label:'Supabase config', desc:'Public Supabase configuration presence'}
+  ];
+  function pill(ok){ return '<span class="pill ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Ready' : 'Not configured') + '</span>'; }
+  function render(map, unavailable){
+    grid.innerHTML = items.map(function(item){
+      var ok = !!(map && map[item.key]);
+      var status = unavailable ? '<span class="pill wait">Unavailable</span>' : pill(ok);
+      return '<div class="status-item"><div><div class="label">' + item.label + '</div><div class="desc">' + item.desc + '</div></div>' + status + '</div>';
+    }).join('');
+    note.textContent = unavailable ? 'Live check unavailable. The app may still work; configuration status could not be fetched right now.' : 'Status reflects public configuration checks from /api/health. Ready means configured; it does not expose secrets or internal endpoints.';
+  }
+  fetch('/api/health', {headers:{'Accept':'application/json'}}).then(function(r){
+    if(!r.ok) throw new Error('health');
+    return r.json();
+  }).then(function(data){
+    var map = {
+      email: !!(data && (data.email || data.emailConfigured || data.resend || data.notify)),
+      checkout: !!(data && (data.checkout || data.checkoutEnabled || data.stripe || data.payments)),
+      push: !!(data && (data.push || data.pushConfigured || data.vapid)),
+      supabase: !!(data && (data.supabase || data.supabaseConfigured || data.supabaseConfig))
+    };
+    render(map, false);
+  }).catch(function(){ render(null, true); });
+})();
+</script>
+`);
+
+const files = { 'terms.html': terms, 'privacy.html': privacy, 'refund.html': refund, 'pricing.html': pricing, 'changelog.html': changelog, 'status.html': status };
 for (const [name, html] of Object.entries(files)) {
   fs.writeFileSync(path.join(root, name), html, 'utf8');
   console.log('Wrote ' + name);

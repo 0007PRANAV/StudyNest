@@ -5,17 +5,30 @@
     },
     "api/notify.js": {
       "maxDuration": 20
+    },
+    "api/digest.js": {
+      "maxDuration": 60
     }
   },
-  "rewrites": [
+  "crons": [
+    {
+      "path": "/api/digest",
+      "schedule": "0 7 * * 1"
+    }
+  ],
+  "redirects": [
     {
       "source": "/admin",
-      "destination": "/admin.html"
+      "destination": "https://studynest-admin.vercel.app/",
+      "permanent": true
     },
     {
       "source": "/admin/(.*)",
-      "destination": "/admin.html"
-    },
+      "destination": "https://studynest-admin.vercel.app/$1",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
     {
       "source": "/pdfs",
       "destination": "/pdfs.html"
@@ -23,6 +36,14 @@
     {
       "source": "/pricing",
       "destination": "/pricing.html"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/changelog.html"
+    },
+    {
+      "source": "/status",
+      "destination": "/status.html"
     },
     {
       "source": "/terms",
