@@ -1,16 +1,25 @@
 // POST /api/notify  { to, subject, text }
-// Sends an email through Resend or Brevo. Configure ONE of these env vars in Vercel:
+// Sends an email through Resend, Brevo, or a generic webhook. Configure ONE of:
 //   RESEND_API_KEY   + NOTIFY_FROM  (e.g. "StudyNest <hello@yourdomain.com>")
 //   BREVO_API_KEY    + NOTIFY_FROM
-// If no key is configured the endpoint returns { ok:false, skipped:true } so the
-// in-app notification still works and nothing breaks.
+//   EMAIL_WEBHOOK_URL               (any endpoint that accepts { to, subject, text })
+// If no provider is configured the endpoint returns { ok:false, skipped:true },
+// so the in-app notification still works and nothing breaks.
+//
+// SUPABASE_URL / SUPABASE_ANON_KEY can be set in Vercel, but the public project
+// settings are also built in below so email only needs ONE secret to go live.
+
+const DEFAULT_URL = 'https://peukoavgmxgjfspqzecw.supabase.co';
+const DEFAULT_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBldWtvYXZnbXhnamZzcHF6ZWN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MzgyNTYsImV4cCI6MjA5ODQxNDI1Nn0.RH3tRS7LNJi6nuig7ToJyTWu1wXlxSx8MG3zTHgmmIY';
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    return res.status(204).end();
+    res.end();
+    return;
   }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
@@ -24,29 +33,31 @@ module.exports = async function handler(req, res) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return res.status(400).json({ ok: false, error: 'Invalid recipient email' });
 
   // Only signed-in StudyNest users may trigger an email (prevents an open relay).
-  const url = String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const anon = String(process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+  const url = String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_URL).trim().replace(/\/+$/, '');
+  const anon = String(process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_ANON).trim();
   const auth = String(req.headers.authorization || '');
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  if (!url || !anon) return res.status(503).json({ ok: false, skipped: true, reason: 'SUPABASE_URL / SUPABASE_ANON_KEY are not configured' });
   if (!token) return res.status(401).json({ ok: false, error: 'Sign in required' });
   try {
     const who = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: 'Bearer ' + token } });
     if (!who.ok) return res.status(401).json({ ok: false, error: 'Session expired' });
   } catch (e) {
-    return res.status(401).json({ ok: false, error: 'Could not verify session' });
+    // A network failure here must not silently drop a moderation email.
+    return res.status(503).json({ ok: false, error: 'Could not verify session right now' });
   }
 
   const from = process.env.NOTIFY_FROM || 'StudyNest <onboarding@resend.dev>';
   const resendKey = process.env.RESEND_API_KEY;
   const brevoKey = process.env.BREVO_API_KEY;
+  const hook = process.env.EMAIL_WEBHOOK_URL;
+  const html = emailHtml(subject, text);
 
   try {
     if (resendKey) {
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text })
+        body: JSON.stringify({ from, to: [to], subject, text, html })
       });
       const j = await safeJson(r);
       if (!r.ok) return res.status(502).json({ ok: false, provider: 'resend', error: (j && (j.message || j.error)) || ('HTTP ' + r.status) });
@@ -61,21 +72,40 @@ module.exports = async function handler(req, res) {
         headers: { 'api-key': brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           sender: { name: senderName, email: senderEmail },
-          to: [{ email: to }],
-          subject,
-          textContent: text
+          to: [{ email: to, name: 'StudyNest student' }],
+          subject, htmlContent: html, textContent: text
         })
       });
       const j = await safeJson(r);
       if (!r.ok) return res.status(502).json({ ok: false, provider: 'brevo', error: (j && (j.message || j.code)) || ('HTTP ' + r.status) });
       return res.status(200).json({ ok: true, provider: 'brevo', id: j && j.messageId });
     }
-    return res.status(200).json({ ok: false, skipped: true, reason: 'No RESEND_API_KEY or BREVO_API_KEY configured' });
+    if (hook && /^https:\/\//.test(hook)) {
+      const r = await fetch(hook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to, subject, text, html, from: 'StudyNest' })
+      });
+      if (!r.ok) return res.status(502).json({ ok: false, provider: 'webhook', error: 'HTTP ' + r.status });
+      return res.status(200).json({ ok: true, provider: 'webhook' });
+    }
+    return res.status(200).json({ ok: false, skipped: true, reason: 'No RESEND_API_KEY, BREVO_API_KEY or EMAIL_WEBHOOK_URL configured' });
   } catch (e) {
     return res.status(500).json({ ok: false, error: e && e.message ? e.message : 'Email failed' });
   }
 };
 
-async function safeJson(r) {
-  try { return await r.json(); } catch (e) { return null; }
+function emailHtml(subject, text) {
+  const body = String(text || '').split('\n').map(line => '<p style="margin:0 0 12px;line-height:1.6;">' + escapeHtml(line) + '</p>').join('');
+  return `<!doctype html><html><body style="margin:0;background:#0f0f1a;padding:24px 12px;font-family:Segoe UI,system-ui,sans-serif;color:#e2e8f0;">
+  <div style="max-width:560px;margin:auto;background:#16213e;border:1px solid rgba(0,245,200,.2);border-radius:18px;padding:26px;">
+    <div style="font-size:20px;font-weight:800;color:#00f5c8;margin-bottom:18px;">📚 StudyNest</div>
+    <h2 style="font-size:18px;margin:0 0 14px;">${escapeHtml(subject)}</h2>
+    <div style="font-size:14px;">${body}</div>
+    <div style="margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#94a3b8;">
+      This is a service email about your StudyNest account. No spam, ever.
+    </div>
+  </div></body></html>`;
 }
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+async function safeJson(r) { try { return await r.json(); } catch (e) { return null; } }

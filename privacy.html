@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — StudyNest</title>
+<meta name="description" content="How StudyNest stores, syncs and protects your study data.">
+<meta property="og:title" content="Privacy Policy — StudyNest"><meta property="og:description" content="How StudyNest stores, syncs and protects your study data.">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f0f1a">
+<style>
+:root{--bg:#0f0f1a;--card:#16213e;--text:#e2e8f0;--muted:#94a3b8;--accent:#00f5c8;--border:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.7 'Segoe UI',system-ui,sans-serif;padding-bottom:60px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:780px;margin:auto;padding:0 18px}
+header{border-bottom:1px solid var(--border);background:rgba(15,15,26,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.headin{max-width:780px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.05rem;color:var(--accent);margin-right:auto}
+nav{display:flex;gap:14px;font-size:.8rem;flex-wrap:wrap}
+h1{font-size:1.8rem;margin:30px 0 6px;letter-spacing:-.5px}
+.updated{color:var(--muted);font-size:.8rem;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin:18px 0}
+h2{font-size:1.12rem;margin:26px 0 8px;color:var(--accent)}
+h3{font-size:1rem;margin:18px 0 6px}
+p,li{color:#cbd5e1}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+.lead{font-size:1rem;color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.toc a{background:var(--border);padding:6px 11px;border-radius:99px;font-size:.78rem}
+.table{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:.84rem}
+.table>div{background:var(--card);padding:12px}
+.table .h{font-weight:700;color:var(--accent);background:#111c33}
+.yes{color:#22c55e}.no{color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#04120f;font-weight:800;padding:11px 20px;border-radius:12px;margin-top:14px}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:var(--muted);font-size:.8rem;text-align:center}
+@media(max-width:620px){h1{font-size:1.5rem}.table{grid-template-columns:1.2fr repeat(3,1fr);font-size:.72rem}.table>div{padding:8px}}
+</style>
+
+</head><body>
+<header><div class="headin"><a class="brand" href="/">📚 StudyNest</a><nav>
+<a href="/pricing">Plans</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a>
+</nav></div></header>
+<main class="wrap">
+<h1>Privacy Policy</h1><div class="updated">Last updated 29 November 2026</div>
+<div class="card"><p class="lead">Short version: your study data belongs to you. It is stored under your own account, never sold, and never used for ads. Passwords are stored as salted hashes, never as plain text.</p></div>
+<div class="toc"><a href="#collect">1. What we collect</a><a href="#why">2. Why</a><a href="#where">3. Where it lives</a><a href="#ai-data">4. AI tutor</a><a href="#cookies">5. Storage &amp; cookies</a><a href="#sharing">6. Sharing</a><a href="#rights">7. Your rights</a><a href="#security">8. Security</a></div>
+<h2 id="collect">1. What we collect</h2><ul><li><b>Account:</b> name, username, password hash, and email when you provide one (Google/GitHub sign-in gives us your email).</li><li><b>Study data:</b> notes, folders, question papers, homework, timetable, flashcards, quizzes, focus sessions, goals, streaks, badges, library and video progress.</li><li><b>Uploads:</b> images, profile photo and videos you choose to upload.</li><li><b>Support:</b> the content of messages you send us by email.</li></ul><p>We do not ask for your phone number, home address or payment card details; payments are handled by the payment provider.</p>
+<h2 id="why">2. Why we use it</h2><p>To show your own data back to you, sync it across your devices, let friends and admins interact where you choose, moderate submitted videos, and improve the app. We do not sell data or run behavioural ads.</p>
+<h2 id="where">3. Where it lives</h2><p>Accounts and synced study data are stored in Supabase (PostgreSQL with row-level security) in the project used by StudyNest. Uploaded files live in Supabase Storage. Every row is restricted to the signed-in owner, except data you explicitly share (friend messages) or admin-only tables. A local copy is kept on your device so the app works offline; deleting your account removes your cloud data.</p>
+<h2 id="ai-data">4. AI tutor</h2><p>When you ask the tutor a question we send the question, recent chat context and a short study profile (class, board, stream, medium, target exam, subjects you find hard, preferred explanation style) to an AI provider. We do not send your password or your whole account. Provider responses are not used to train models by us.</p>
+<h2 id="cookies">5. Local storage &amp; cookies</h2><p>The app uses localStorage and IndexedDB for offline access and a service worker for install/offline support. Supabase uses a session token to keep you signed in. We do not use advertising or tracking cookies.</p>
+<h2 id="sharing">6. Sharing</h2><p>Other students only see what you choose to share: your display name in study room seats and chats you start. Admins can see account and moderation data to run the service. We never sell or rent your information.</p>
+<h2 id="rights">7. Your rights</h2><p>You can download everything in JSON and PDF from Settings → Download my data, correct your profile, or delete your account and data from Settings → Delete my account and data. For requests, email <a href="mailto:pranav.websitedev@gmail.com">pranav.websitedev@gmail.com</a>.</p>
+<h2 id="security">8. Security</h2><p>Passwords are salted PBKDF2 hashes. An account cannot be suspended or promoted by editing local data because role and suspension are read from the server. We still recommend a unique password you do not use elsewhere.</p>
+
+<footer>© 2026 StudyNest · Built for students · Questions? <a href="mailto:pranav.websitedev@gmail.com">pranav.websitedev@gmail.com</a></footer>
+</main></body></html>

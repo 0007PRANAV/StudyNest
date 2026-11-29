@@ -1,0 +1,104 @@
+// Launch-readiness tests: public pages, SEO, rewrites and email delivery API.
+// Run: node tests/launch.test.js
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const root = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+
+function response() {
+  const r = { headers: {}, statusCode: 200, body: null };
+  r.setHeader = (k, v) => { r.headers[k] = v; };
+  r.status = c => { r.statusCode = c; return r; };
+  r.json = v => { r.body = v; return r; };
+  r.end = () => r;
+  return r;
+}
+
+(async () => {
+  // Public launch pages
+  for (const [file, needles] of Object.entries({
+    'terms.html': ['Terms of Service', '13 years old', 'AI tutor', 'Delete my account and data'],
+    'privacy.html': ['Privacy Policy', 'Supabase', 'localStorage', 'Delete my account'],
+    'refund.html': ['Refund', '7 days', 'cancel'],
+    'pricing.html': ['$0 forever', '$4 / month', 'FAQPage', 'founding member']
+  })) {
+    const html = read(file);
+    for (const n of needles) assert.ok(html.includes(n), file + ' contains ' + n);
+    assert.ok(/<meta name="description"/.test(html), file + ' has a description');
+    assert.ok(/<link rel="icon"/.test(html), file + ' has a favicon');
+    assert.ok(html.includes('pranav.websitedev@gmail.com'), file + ' has contact details');
+    console.log(file + ' ok');
+  }
+
+  // Sitemap / robots / rewrites
+  const map = read('sitemap.xml');
+  for (const p of ['/', '/pdfs', '/pricing', '/terms', '/privacy', '/refund']) assert.ok(map.includes(p), 'sitemap has ' + p);
+  assert.ok(read('robots.txt').includes('Sitemap:'), 'robots points to sitemap');
+  const cfg = JSON.parse(read('vercel.json'));
+  for (const src of ['/admin', '/pdfs', '/pricing', '/terms', '/privacy', '/refund', '/favicon.ico']) {
+    assert.ok(cfg.rewrites.some(r => r.source === src), 'rewrite for ' + src);
+  }
+  const app = read('index.html');
+  assert.ok(/<meta property="og:title"/.test(app) && /<meta name="description"/.test(app), 'app has social + SEO metadata');
+  assert.ok(app.includes('href="/terms"') && app.includes('href="/pricing"'), 'app links to legal + pricing pages');
+  assert.ok(app.includes('saveContactEmail'), 'app can capture a contact email');
+  console.log('sitemap, robots, rewrites + app metadata ok');
+
+  // Email API
+  const notify = require('../api/notify');
+  const status = require('../api/email-status');
+  const realFetch = global.fetch;
+  const calls = [];
+  global.fetch = async (url, opt) => {
+    calls.push({ url, opt });
+    return { ok: true, status: 200, json: async () => ({ id: 'sent_1', messageId: 'sent_1' }) };
+  };
+  const env = process.env;
+  const saved = { RESEND_API_KEY: env.RESEND_API_KEY, BREVO_API_KEY: env.BREVO_API_KEY, EMAIL_WEBHOOK_URL: env.EMAIL_WEBHOOK_URL, NOTIFY_FROM: env.NOTIFY_FROM };
+  delete env.RESEND_API_KEY; delete env.BREVO_API_KEY; delete env.EMAIL_WEBHOOK_URL; delete env.NOTIFY_FROM;
+
+  let r = response();
+  await notify({ method: 'POST', body: { to: 'student@example.com', subject: 'Hi' }, headers: {} }, r);
+  assert.strictEqual(r.statusCode, 401, 'anonymous email blocked');
+
+  r = response();
+  await notify({ method: 'POST', body: { to: 'not-an-email', subject: 'Hi' }, headers: { authorization: 'Bearer x' } }, r);
+  assert.strictEqual(r.statusCode, 400, 'bad recipient rejected');
+
+  r = response();
+  await notify({ method: 'POST', body: { to: 'student@example.com', subject: 'Approved', text: 'Line one\nLine two' }, headers: { authorization: 'Bearer token' } }, r);
+  assert.strictEqual(r.body.skipped, true, 'no provider => skipped, no crash');
+  assert.ok(calls[0].url.includes('/auth/v1/user'), 'session is verified with Supabase');
+
+  env.RESEND_API_KEY = 're_test';
+  r = response();
+  await notify({ method: 'POST', body: { to: 'student@example.com', subject: 'Approved', text: 'Good news' }, headers: { authorization: 'Bearer token' } }, r);
+  assert.strictEqual(r.body.ok, true);
+  assert.strictEqual(r.body.provider, 'resend');
+  const sent = JSON.parse(calls[calls.length - 1].opt.body);
+  assert.ok(sent.html.includes('StudyNest') && sent.html.includes('Good news'), 'branded HTML included');
+  assert.strictEqual(sent.to[0], 'student@example.com');
+
+  delete env.RESEND_API_KEY;
+  env.EMAIL_WEBHOOK_URL = 'https://hooks.example.com/mail';
+  r = response();
+  await notify({ method: 'POST', body: { to: 'student@example.com', subject: 'Approved', text: 'Hi' }, headers: { authorization: 'Bearer token' } }, r);
+  assert.strictEqual(r.body.provider, 'webhook');
+  assert.ok(calls[calls.length - 1].url.includes('hooks.example.com'));
+
+  r = response();
+  await status({}, r);
+  assert.strictEqual(r.body.enabled, true);
+  assert.strictEqual(r.body.provider, 'webhook');
+  assert.ok(!JSON.stringify(r.body).includes('hooks.example.com'), 'status never leaks the secret URL');
+  delete env.EMAIL_WEBHOOK_URL;
+  r = response();
+  await status({}, r);
+  assert.strictEqual(r.body.enabled, false);
+
+  for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete env[k]; else env[k] = v; }
+  global.fetch = realFetch;
+  console.log('email API ok');
+  console.log('LAUNCH ALL PASSED');
+})().catch(e => { console.error('FAIL', e.stack || e); process.exit(1); });

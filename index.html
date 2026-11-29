@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>StudyNest</title>
+<title>StudyNest — Your smart study companion</title>
+<meta name="description" content="StudyNest brings notes, homework, spaced-repetition cards, a 103-book library, curated videos, daily goals, streaks and an AI tutor into one calm study app that syncs across your devices.">
+<meta property="og:title" content="StudyNest — Your smart study companion">
+<meta property="og:description" content="Plan, revise, track progress and study together — free, private, and on every device.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://study-nest-ashen.vercel.app/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0f0f1a">
@@ -74,6 +81,8 @@
   .shelf-book { flex:0 0 116px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:9px; cursor:pointer; }
   .shelf-book b { display:block; font-size:.7rem; line-height:1.3; max-height:2.6em; overflow:hidden; }
   .view-pills { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .offline-banner { display:none; position:fixed; top:0; left:50%; transform:translateX(-50%); z-index:9998; width:100%; max-width:480px; text-align:center; padding:6px 10px; background:#b45309; color:#fff; font-size:.72rem; font-weight:700; }
+  body.offline .offline-banner { display:block; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; max-width: 480px; margin: 0 auto; position: relative; overflow-x: hidden; }
 
@@ -465,6 +474,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+<div class="offline-banner" id="offlineBanner">📡 You're offline — changes save here and sync when you reconnect.</div>
 
 <!-- AUTH -->
 <div id="authScreen">
@@ -510,6 +520,10 @@
       </button>
     </div>
     <div id="signupErr" style="color:var(--danger);font-size:0.82rem;text-align:center;display:none;"></div>
+  </div>
+  <div style="margin-top:22px;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.9;">
+    By continuing you agree to our <a href="/terms" style="color:var(--accent);">Terms</a> and <a href="/privacy" style="color:var(--accent);">Privacy Policy</a>.<br>
+    <a href="/pricing" style="color:var(--accent);">Plans</a> · <a href="/pdfs" style="color:var(--accent);">All PDF books</a> · <a href="/refund" style="color:var(--accent);">Refunds</a>
   </div>
 </div>
 
@@ -707,10 +721,20 @@
       <input class="inp" id="editSchool" placeholder="School (optional, never sent to the AI)" maxlength="80" style="margin-bottom:10px;">
       <button class="btn btn-primary w-full" onclick="saveProfile()">Save Changes</button>
     </div>
+    <div class="card mt-12" id="contactCard">
+      <div style="font-weight:600;margin-bottom:6px;">📧 Contact email</div>
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:10px;">Used only if an admin needs to tell you about a video submission. Never shown to other students.</div>
+      <input class="inp" id="contactEmail" type="email" placeholder="you@example.com" style="margin-bottom:8px;">
+      <button class="btn btn-ghost w-full" onclick="saveContactEmail()">Save email</button>
+    </div>
     <div class="card mt-12" id="privacyCard">
       <div style="font-weight:600;margin-bottom:10px;">🔒 Privacy &amp; my data</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button class="btn btn-ghost w-full" onclick="privacyModal()">📄 Privacy notice (what the AI sees)</button>
+        <button class="btn btn-ghost w-full" onclick="feedbackModal()">💬 Send feedback or report a problem</button>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.75rem;padding:2px 0 6px;">
+          <a href="/terms" style="color:var(--accent);">Terms</a><a href="/privacy" style="color:var(--accent);">Privacy Policy</a><a href="/refund" style="color:var(--accent);">Refunds</a><a href="/pricing" style="color:var(--accent);">Plans</a>
+        </div>
         <button class="btn btn-ghost w-full" onclick="exportMyData()">⬇️ Download my data (JSON + PDF)</button>
         <button class="btn btn-ghost w-full" onclick="document.getElementById('importFile').click()">⬆️ Restore from a backup file</button>
         <button class="btn w-full" style="background:rgba(239,68,68,.15);color:var(--danger);" onclick="deleteMyAccount()">🗑️ Delete my account and data</button>
@@ -1225,6 +1249,8 @@ async function init() {
       storeSet('users', users);
       storeSet('session', prof.username);
       currentUser = users[prof.username];
+      // Keep the real email on the profile so moderation reviews can email the student.
+      try { const em = await sbMyEmail(); if (em) rememberMyEmail(em); } catch(e) {}
       try { await pullCloudData(); } catch(e) {}
       applySyncedProfile();
       if (currentUser) { currentUser.role = prof.role || currentUser.role; currentUser.suspended = !!prof.suspended; }
@@ -1366,6 +1392,7 @@ async function doLogin() {
       currentUser = users[prof.username];
       storeSet('session', prof.username);
       err.style.display = 'none';
+      try { const em = await sbMyEmail(); if (em) rememberMyEmail(em); } catch(e) {}
       try { await pullCloudData(); } catch(e) {}
       applySyncedProfile();
       if (currentUser.suspended) { showSuspended(); return; }
@@ -3409,6 +3436,23 @@ async function sbLogout() {
   try { await sbReq('POST', '/auth/v1/logout', {}); } catch(e) {}
   SB.tok = ''; localStorage.removeItem('sb_tok'); localStorage.removeItem('sb_refresh'); localStorage.removeItem('sb_uid');
 }
+// The signed-in user's real email (Google/GitHub/password). Best effort only.
+async function sbMyEmail() {
+  try {
+    if (supabaseAuth) {
+      const { data } = await supabaseAuth.auth.getUser();
+      if (data && data.user && data.user.email) return data.user.email;
+    }
+    const d = await sbReq('GET', '/auth/v1/user', null, true);
+    return (d && d.email) || '';
+  } catch(e) { return ''; }
+}
+function rememberMyEmail(email) {
+  if (!email || !currentUser) return;
+  currentUser.email = email;
+  const users = storeGet('users') || {};
+  if (users[currentUser.username]) { users[currentUser.username].email = email; storeSet('users', users); }
+}
 
 // ---- Profiles ----
 async function sbGetProfile(uid) {
@@ -4529,6 +4573,8 @@ function renderProfile() {
   document.getElementById('pfAge').innerHTML = `<span class="profile-field-label">Age</span><span class="profile-field-val">${me.age}</span>`;
   document.getElementById('pfUsername').innerHTML = `<span class="profile-field-label">Username</span><span class="profile-field-val">@${escapeHtml(me.username)}</span>`;
   document.getElementById('editAge').value = me.age;
+  const contact = document.getElementById('contactEmail');
+  if (contact) contact.value = /@studynest\.local$/i.test(me.email || '') ? '' : (me.email || '');
   eduRender(me); try { renderCloud(); } catch (e) {}
   try { renderQuotaCard(); } catch (e) {}
 
@@ -6126,6 +6172,21 @@ function sayHi(username) {
   setTimeout(() => { try { openChat(username); } catch (e) { showToast('Open Chats to message them.'); } }, 200);
 }
 
+function saveContactEmail() {
+  if (!currentUser) return;
+  const el = document.getElementById('contactEmail');
+  const email = String((el && el.value) || '').trim().toLowerCase();
+  if (!email) { showToast('Enter an email first'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('That email does not look right'); return; }
+  const users = storeGet('users') || {};
+  if (!users[currentUser.username]) users[currentUser.username] = currentUser;
+  users[currentUser.username].email = email;
+  storeSet('users', users);
+  currentUser.email = email;
+  if (el) el.value = email;
+  showToast('Contact email saved ✓');
+}
+
 // ===== TODAY · GOALS · PROGRESS · SEARCH · THEME =====
 // Everything here is per-account: the keys go through storeSet(), so the same
 // login sees the same goals, theme and activity on every device.
@@ -6359,6 +6420,23 @@ function openModal(html) {
 }
 function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }
 function closeModalDirect() { document.getElementById('modalOverlay').classList.remove('open'); }
+function feedbackModal() {
+  const user = currentUser ? '@' + currentUser.username : 'signed-out';
+  openModal(`<div class="modal-title">💬 Tell us what to improve</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">Bug, idea or missing subject — we read every message.</div>
+    <textarea class="inp" id="feedbackText" rows="5" placeholder="What happened? What did you expect?" style="min-height:110px;resize:vertical;"></textarea>
+    <div style="font-size:.66rem;color:var(--muted);margin:6px 0 10px;">Account: ${escapeHtml(user)} · Please do not include passwords.</div>
+    <button class="btn btn-primary w-full" onclick="sendFeedback()">Open email app →</button>
+    <button class="btn btn-ghost w-full mt-8" onclick="closeModalDirect()">Cancel</button>`);
+}
+function sendFeedback() {
+  const text = String((document.getElementById('feedbackText') || {}).value || '').trim();
+  if (!text) { showToast('Write a few words first'); return; }
+  const subject = encodeURIComponent('StudyNest feedback — ' + (currentUser ? currentUser.username : 'user'));
+  const body = encodeURIComponent(text + '\n\n—\nAccount: ' + (currentUser ? currentUser.username : 'signed-out') + '\nApp: ' + location.origin);
+  window.location.href = 'mailto:pranav.websitedev@gmail.com?subject=' + subject + '&body=' + body;
+  closeModalDirect();
+}
 
 // ===== TOAST =====
 function showToast(msg) {
@@ -6370,6 +6448,18 @@ function showToast(msg) {
 }
 
 // ===== BOOT =====
+// Offline banner + one friendly message if something unexpected breaks.
+function netState() { document.body.classList.toggle('offline', navigator.onLine === false); }
+window.addEventListener('online', () => { netState(); showToast('Back online — syncing your changes ✓'); });
+window.addEventListener('offline', netState);
+netState();
+let lastErrAt = 0;
+window.addEventListener('error', e => {
+  if (Date.now() - lastErrAt < 8000) return;
+  lastErrAt = Date.now();
+  console.error('StudyNest error:', e.error || e.message);
+  try { showToast('Something went wrong. Your saved work is safe — try again.'); } catch (x) {}
+});
 init();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 </script>

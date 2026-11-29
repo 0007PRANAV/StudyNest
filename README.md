@@ -12,6 +12,14 @@ A mobile-first study companion with notes, question papers, timetables, homework
 - **🎬 Video extras** — four curated learning paths with step-by-step progress, ★ Watch later, and search. Submissions still require admin approval.
 - **favicon.svg** — a real vector icon, and `/favicon.ico` now serves the app icon instead of the HTML shell.
 
+## Launch-ready trust layer
+
+- Public pages: `/pricing` (plans + FAQ), `/terms`, `/privacy`, `/refund`, plus `/pdfs` (103 books / 70 direct PDFs). All linked from the sign-in screen and Settings.
+- SEO/social metadata, `sitemap.xml`, `robots.txt`, and a real favicon so the app is discoverable and shareable.
+- Settings → **Contact email** lets students receive real email about video reviews; Google/GitHub accounts capture it automatically.
+- In-app feedback modal, offline banner, and a friendly global error message instead of a blank screen.
+- Email on approve/decline is fully implemented: Resend, Brevo or a webhook. See [EMAIL_SETUP.md](EMAIL_SETUP.md) for the one-time Vercel setup. Admin → Settings shows live email status.
+
 ## Library, videos, streaks & achievements
 
 - **📚 Library** — a built-in shelf of 90+ free/open books and courses (Gutenberg, OpenStax, MIT OCW, Khan Academy, NCERT and more) across 13 categories, with search, save and read tracking. Admins can add or remove shared books.
