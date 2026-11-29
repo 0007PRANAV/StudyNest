@@ -726,6 +726,7 @@
       <div style="font-size:.76rem;color:var(--muted);margin-bottom:10px;">Used only if an admin needs to tell you about a video submission. Never shown to other students.</div>
       <input class="inp" id="contactEmail" type="email" placeholder="you@example.com" style="margin-bottom:8px;">
       <button class="btn btn-ghost w-full" onclick="saveContactEmail()">Save email</button>
+      <button class="btn btn-ghost w-full mt-8" onclick="sendTestEmail()">📧 Send me a test email</button>
     </div>
     <div class="card mt-12" id="privacyCard">
       <div style="font-weight:600;margin-bottom:10px;">🔒 Privacy &amp; my data</div>
@@ -6185,6 +6186,26 @@ function saveContactEmail() {
   currentUser.email = email;
   if (el) el.value = email;
   showToast('Contact email saved ✓');
+}
+async function sendTestEmail() {
+  if (!currentUser) { showToast('Sign in first'); return; }
+  const el = document.getElementById('contactEmail');
+  const email = String((el && el.value) || '').trim().toLowerCase();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Save a valid contact email first'); return; }
+  const token = SB.tok || localStorage.getItem('sb_tok') || '';
+  if (!token) { showToast('Sign in with Google, GitHub or email to send test emails'); return; }
+  showToast('Sending test email…');
+  try {
+    const r = await fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ to: email, subject: 'StudyNest test email ✓', text: 'Great — email delivery works. You will receive video approval and decline updates at this address.' })
+    });
+    const j = await r.json();
+    if (j.ok) showToast('Test email sent ✓ Check your inbox');
+    else if (j.skipped) showToast('Email provider is not configured yet');
+    else showToast('Could not send: ' + (j.error || 'unknown error'));
+  } catch (e) { showToast('Could not reach the email service'); }
 }
 
 // ===== TODAY · GOALS · PROGRESS · SEARCH · THEME =====

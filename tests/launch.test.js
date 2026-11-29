@@ -42,7 +42,7 @@ function response() {
   const app = read('index.html');
   assert.ok(/<meta property="og:title"/.test(app) && /<meta name="description"/.test(app), 'app has social + SEO metadata');
   assert.ok(app.includes('href="/terms"') && app.includes('href="/pricing"'), 'app links to legal + pricing pages');
-  assert.ok(app.includes('saveContactEmail'), 'app can capture a contact email');
+  assert.ok(app.includes('saveContactEmail') && app.includes('sendTestEmail'), 'app can capture a contact email and send a test email');
   console.log('sitemap, robots, rewrites + app metadata ok');
 
   // Email API
