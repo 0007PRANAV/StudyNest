@@ -22,6 +22,8 @@ A mobile-first study companion with notes, question papers, timetables, homework
 
 ## Launch operations
 
+See [LAUNCH_OPS.md](LAUNCH_OPS.md) for the live status of the remaining dashboard-only steps (service-role key, digest cron, Stripe, Resend domain, secret rotation) with click paths and verification commands.
+
 All launch integrations are **optional**. StudyNest should continue to work in degraded mode when keys are absent; do not claim payments or delivery channels are active unless configuration is present.
 
 ### Required deployment step
