@@ -89,6 +89,12 @@
       "destination": "/index.html"
     }
   ],
+  "crons": [
+    {
+      "path": "/api/digest",
+      "schedule": "0 7 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",

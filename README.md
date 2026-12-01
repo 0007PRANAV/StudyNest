@@ -41,7 +41,7 @@ Set only the variables for the services you want to activate:
 | Error monitoring | `SENTRY_DSN` | Optional error envelope reporting; no study content is sent. |
 | Analytics | `ANALYTICS_ID` | Optional privacy-friendly event counts via `/api/analytics` (event name, page path, plan only). |
 | Email | `RESEND_API_KEY` + `NOTIFY_FROM`, or `BREVO_API_KEY` + `NOTIFY_FROM`, or `EMAIL_WEBHOOK_URL` | See [EMAIL_SETUP.md](EMAIL_SETUP.md). |
-| Weekly digest | `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` + an email provider | Add a Vercel Schedule/Cron for `GET /api/digest` daily at 07:00 UTC (kept out of `vercel.json` so Hobby project validation stays clean). The handler emails only users whose saved weekday matches that day, so each user still gets one digest per week. Users opt in from Settings. |
+| Weekly digest | `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` + an email provider | `vercel.json` defines `GET /api/digest` at `0 7 * * *` UTC; Vercel sends `CRON_SECRET` as the Bearer token. The handler emails only users whose saved weekday matches that day, so each user still gets one digest per week. Users opt in from Settings. |
 
 ### Admin and verification
 

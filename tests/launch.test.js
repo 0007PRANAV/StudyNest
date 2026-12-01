@@ -47,9 +47,8 @@ function response() {
     assert.ok(cfg.rewrites.some(r => r.source === name && r.destination === '/api/gateway?route=' + route), 'gateway rewrite for ' + name);
   }
   assert.ok(read('admin.html').includes('https://studynest-admin.vercel.app/') && read('admin.html').includes('window.location.replace'), '/admin redirects to canonical admin');
-  if (cfg.crons) {
-    assert.ok(cfg.crons.some(c => c.path === '/api/digest' && /^0 7 \* \* (\*|1)$/.test(c.schedule)), 'digest cron schedule is Hobby-safe');
-  }
+  assert.ok(Array.isArray(cfg.crons), 'digest cron is configured');
+  assert.ok(cfg.crons.some(c => c.path === '/api/digest' && /^0 7 \* \* (\*|1)$/.test(c.schedule)), 'digest cron schedule is Hobby-safe');
   const app = read('index.html');
   assert.ok(/<meta property="og:title"/.test(app) && /<meta name="description"/.test(app), 'app has social + SEO metadata');
   assert.ok(app.includes('href="/terms"') && app.includes('href="/pricing"'), 'app links to legal + pricing pages');
