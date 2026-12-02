@@ -98,6 +98,11 @@ footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:v
       serviceRole: !!(data && (data.serviceRole || data.serviceRoleConfigured))
     };
     render(map, false);
+    if (map.email) {
+      fetch('/api/email-status', {headers:{'Accept':'application/json'}}).then(function(r){ return r.json(); }).then(function(mail){
+        if (mail && mail.sandbox) note.textContent = 'Email is enabled but still in Resend sandbox mode: only the Resend account owner receives mail. Verify a domain and update NOTIFY_FROM before inviting students.';
+      }).catch(function(){});
+    }
   }).catch(function(){ render(null, true); });
 })();
 </script>
