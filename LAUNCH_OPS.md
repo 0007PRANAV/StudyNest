@@ -94,9 +94,11 @@ Any key that ever appeared in chat, a log, or a screenshot is compromised.
 
 - [ ] Vercel access token → **Account Settings → Tokens → revoke**, create a new one.
 - [ ] Resend API key → **API Keys → revoke**, create a new one, update Vercel.
-- [ ] GitHub personal access tokens → **Settings → Developer settings → Tokens**,
-      revoke older PATs and keep only what CI needs.
+- [x] GitHub personal access tokens — four expired PATs revoked (InterviewEdge,
+      OPENCODE, CLAUDE2, Claude). Kept `OPENCODE9` (active) plus `Cluade4` and
+      `CLAUDE3`, which are unused and expire 2026-12-12; revoke those too if unused.
 - [ ] Stripe keys if they were ever shared in plain text → roll in Stripe.
+- [x] Unused duplicate `SUPABASE_SERVICE_ROLE_KEY_` removed from Vercel.
 
 Rotate **after** the replacement value is already live in Vercel, then redeploy.
 
