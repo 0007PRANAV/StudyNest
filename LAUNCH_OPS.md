@@ -116,6 +116,10 @@ curl -s https://study-nest-ashen.vercel.app/api/email-status
 # provider flags only, never secrets
 
 node tests/launch.test.js && node tests/launch_features.test.js
+
+# every public page and readiness API against the live deployment
+node scripts/live-smoke.mjs
+node scripts/live-smoke.mjs https://your-preview-url.vercel.app
 ```
 
 Launch is complete when every "Remaining" box is ticked and `/api/health` reports
