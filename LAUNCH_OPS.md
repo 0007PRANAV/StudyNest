@@ -22,32 +22,33 @@ Live targets:
 - [x] Weekly digest cron defined in `vercel.json` (`GET /api/digest`, `0 7 * * *` UTC).
 - [x] Stripe webhook verifies exact raw request bytes.
 - [x] All 9 test suites pass.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` present in Vercel Production (secret, production target; system env exposure enabled).
+- [x] Cron `/api/digest` confirmed bound to the redeployed production build.
+- [x] `/api/health` now reports a presence-only `serviceRole` flag and `/status` shows it.
 
 ## Remaining (needs a signed-in dashboard)
 
 Work top to bottom. Each item lists the click path and how to verify.
 
-### 1. Server-side AI quotas and digest writes — `SUPABASE_SERVICE_ROLE_KEY`
+### 1. Server-side AI quotas and digest writes — `SUPABASE_SERVICE_ROLE_KEY` — DONE
 
-Without it the AI falls back to a per-connection guard and the digest cannot read
-`digest_settings` server-side.
+Verified in the Vercel project config: `SUPABASE_SERVICE_ROLE_KEY` is a sensitive
+variable targeted at Production, and system environment variables are exposed to
+functions. Without it the AI falls back to a per-connection guard and the digest
+cannot read `digest_settings` server-side.
 
-1. Supabase → project → **Settings → API → Project API keys**.
-2. Copy the **`service_role`** secret (reveal required).
-3. Vercel → **study-nest → Settings → Environment Variables** → add
-   `SUPABASE_SERVICE_ROLE_KEY` for **Production**, save.
-4. **Redeploy** the latest deployment.
+Verify after any future change: `curl -s https://study-nest-ashen.vercel.app/api/health`
+must report `"serviceRole":true`. Never paste this key into chat, code, or a commit.
 
-Verify: `curl -s https://study-nest-ashen.vercel.app/api/health` — `supabase` stays
-`true`; then run the digest check below.
+Note: `SUPABASE_SERVICE_ROLE_KEY_` (trailing underscore) is an unused duplicate —
+the app reads the exact name without it.
 
-Never paste this key into chat, code, or a commit.
+### 2. Confirm the weekly digest is scheduled — DONE
 
-### 2. Confirm the weekly digest is scheduled
-
-1. Vercel → **study-nest → Schedules** (or **Settings → Cron Jobs**).
-2. Confirm a job for `/api/digest` at `0 7 * * *`.
-3. Trigger once manually, or wait for the next 07:00 UTC run.
+The Vercel project API reports the cron `definitions: [{path:"/api/digest",
+schedule:"0 7 * * *"}]`, with `disabledAt:null` and `deploymentId` pointing at the
+latest production build. The Schedules UI renders blank, so use the project API or
+wait for the next 07:00 UTC run; no manual action is needed.
 
 Verify:
 
@@ -108,7 +109,8 @@ Rotate **after** the replacement value is already live in Vercel, then redeploy.
 
 ```bash
 curl -s https://study-nest-ashen.vercel.app/api/health
-# expect email:true, supabase:true; checkout/push true once configured
+# expect email:true, supabase:true, serviceRole:true;
+# checkout/push true once Stripe/VAPID are configured
 
 curl -s https://study-nest-ashen.vercel.app/api/email-status
 # provider flags only, never secrets

@@ -74,7 +74,8 @@ footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:v
     {key:'email', label:'Email delivery', desc:'Transactional email provider configuration'},
     {key:'checkout', label:'Payments checkout', desc:'Stripe checkout/billing configuration'},
     {key:'push', label:'Web Push', desc:'VAPID/Web Push configuration'},
-    {key:'supabase', label:'Supabase config', desc:'Public Supabase configuration presence'}
+    {key:'supabase', label:'Supabase config', desc:'Public Supabase configuration presence'},
+    {key:'serviceRole', label:'Server-side quotas & digest', desc:'Supabase service-role presence (server-only usage, value never shown)'}
   ];
   function pill(ok){ return '<span class="pill ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Ready' : 'Not configured') + '</span>'; }
   function render(map, unavailable){
@@ -93,7 +94,8 @@ footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:v
       email: !!(data && (data.email || data.emailConfigured || data.resend || data.notify)),
       checkout: !!(data && (data.checkout || data.checkoutEnabled || data.stripe || data.payments)),
       push: !!(data && (data.push || data.pushConfigured || data.vapid)),
-      supabase: !!(data && (data.supabase || data.supabaseConfigured || data.supabaseConfig))
+      supabase: !!(data && (data.supabase || data.supabaseConfigured || data.supabaseConfig)),
+      serviceRole: !!(data && (data.serviceRole || data.serviceRoleConfigured))
     };
     render(map, false);
   }).catch(function(){ render(null, true); });

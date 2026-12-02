@@ -143,22 +143,23 @@ function authFetch(url) {
       const r = response();
       await health({ method: 'GET' }, r);
       assert.strictEqual(r.statusCode, 200);
-      assert.deepStrictEqual({ email: r.body.email, checkout: r.body.checkout, push: r.body.push, supabase: r.body.supabase },
-        { email: false, checkout: false, push: false, supabase: false });
+      assert.deepStrictEqual({ email: r.body.email, checkout: r.body.checkout, push: r.body.push, supabase: r.body.supabase, serviceRole: r.body.serviceRole },
+        { email: false, checkout: false, push: false, supabase: false, serviceRole: false });
       assert.ok(!JSON.stringify(r.body).includes('supabase.co'), 'health does not leak URLs');
       const bad = response();
       await health({ method: 'POST' }, bad);
       assert.strictEqual(bad.statusCode, 405);
     });
-    await withEnv({ RESEND_API_KEY: 're_dummy', STRIPE_SECRET_KEY: 'sk_dummy', VAPID_PUBLIC_KEY: 'vapid_dummy', SUPABASE_URL: 'https://abc.supabase.co' }, async () => {
+    await withEnv({ RESEND_API_KEY: 're_dummy', STRIPE_SECRET_KEY: 'sk_dummy', VAPID_PUBLIC_KEY: 'vapid_dummy', SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc_dummy' }, async () => {
       const r = response();
       await health({ method: 'GET' }, r);
       assert.strictEqual(r.body.email, true);
       assert.strictEqual(r.body.checkout, true);
       assert.strictEqual(r.body.push, true);
       assert.strictEqual(r.body.supabase, true);
+      assert.strictEqual(r.body.serviceRole, true);
       const out = JSON.stringify(r.body);
-      assert.ok(!out.includes('re_dummy') && !out.includes('sk_dummy') && !out.includes('vapid_dummy'), 'health reports flags, never values');
+      assert.ok(!out.includes('re_dummy') && !out.includes('sk_dummy') && !out.includes('vapid_dummy') && !out.includes('svc_dummy'), 'health reports flags, never values');
     });
     console.log('health flags ok');
 

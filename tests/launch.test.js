@@ -23,7 +23,7 @@ function response() {
     'refund.html': ['Refund', '7 days', 'cancel'],
     'pricing.html': ['$0 forever', '$4 / month', 'FAQPage', 'founding-member', '/?plan=pro', '/?plan=circle', 'card data never touches StudyNest'],
     'changelog.html': ['Changelog', "What's next", 'Resend domain', 'Stripe keys', 'VAPID keys', 'Sentry DSN'],
-    'status.html': ['Status', '/api/health', 'Live check unavailable', 'Ready', 'Not configured']
+    'status.html': ['Status', '/api/health', 'Live check unavailable', 'Ready', 'Not configured', 'serviceRole', 'Server-side quotas & digest']
   })) {
     const html = read(file);
     for (const n of needles) assert.ok(html.includes(n), file + ' contains ' + n);
