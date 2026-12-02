@@ -38,7 +38,7 @@ Add `EMAIL_WEBHOOK_URL` = an `https://` endpoint that accepts JSON with `to`, `s
 ## Confirm it worked
 
 - Open `https://studynest-admin.vercel.app/` → **Settings → Email delivery**. It shows `Live · resend` / `brevo` / `webhook`, or `In-app only`.
-- You can also open `https://study-nest-ashen.vercel.app/api/email-status` (returns flags only, never secrets).
+- You can also open `https://study-nest-ashen.vercel.app/api/email-status` (returns flags plus `senderDomain` and `sandbox`, never secrets). `"sandbox":true` means mail only reaches the Resend account owner.
 - **Easiest check:** in the main app, open Settings → Contact email, save your real email, then tap **📧 Send me a test email** (you must be signed in with Google/GitHub/email). It must say **Test email sent ✓** and the message arrives in your inbox.
 - Approve a test video submitted from an account with a real contact email. The toast will say **email sent**.
 - **Resend sandbox note:** with `onboarding@resend.dev`, Resend only delivers to the email that owns the Resend account (here: `0007gamerz0007@gmail.com`). Sending to any other address is rejected with HTTP 403. Verify a domain in Resend and change `NOTIFY_FROM` to an address on that domain before inviting real students.

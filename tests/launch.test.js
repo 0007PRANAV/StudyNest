@@ -103,6 +103,23 @@ function response() {
   assert.strictEqual(r.body.provider, 'webhook');
   assert.ok(!JSON.stringify(r.body).includes('hooks.example.com'), 'status never leaks the secret URL');
   delete env.EMAIL_WEBHOOK_URL;
+
+  env.RESEND_API_KEY = 're_test';
+  env.NOTIFY_FROM = 'StudyNest <onboarding@resend.dev>';
+  r = response();
+  await status({}, r);
+  assert.strictEqual(r.body.sandbox, true, 'sandbox sender is flagged');
+  assert.strictEqual(r.body.senderDomain, 'resend.dev');
+  assert.ok(/account owner/i.test(r.body.hint), 'sandbox hint explains the limit');
+  assert.ok(!JSON.stringify(r.body).includes('onboarding@'), 'status never leaks the full sender address');
+
+  env.NOTIFY_FROM = 'StudyNest <updates@studynest.app>';
+  r = response();
+  await status({}, r);
+  assert.strictEqual(r.body.sandbox, false, 'verified custom domain is not sandboxed');
+  assert.strictEqual(r.body.senderDomain, 'studynest.app');
+  delete env.RESEND_API_KEY;
+
   r = response();
   await status({}, r);
   assert.strictEqual(r.body.enabled, false);
