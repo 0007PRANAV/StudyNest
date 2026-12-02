@@ -1,6 +1,6 @@
 # StudyNest launch operations — status and remaining steps
 
-Last verified: 2026-12-01 · code at `ef8ed65`
+Last verified: 2026-12-02
 
 The app is deployed and works in degraded mode when optional keys are absent.
 This file tracks the **dashboard-only** work that cannot be done from code.
@@ -40,8 +40,8 @@ cannot read `digest_settings` server-side.
 Verify after any future change: `curl -s https://study-nest-ashen.vercel.app/api/health`
 must report `"serviceRole":true`. Never paste this key into chat, code, or a commit.
 
-Note: `SUPABASE_SERVICE_ROLE_KEY_` (trailing underscore) is an unused duplicate —
-the app reads the exact name without it.
+The unused duplicate `SUPABASE_SERVICE_ROLE_KEY_` (trailing underscore) has been
+removed from Vercel; the app reads the exact name without it.
 
 ### 2. Confirm the weekly digest is scheduled — DONE
 
@@ -59,9 +59,21 @@ curl -s -o /dev/null -w "%{http_code}\n" https://study-nest-ashen.vercel.app/api
 curl -s -H "Authorization: Bearer $CRON_SECRET" https://study-nest-ashen.vercel.app/api/digest
 ```
 
-### 3. Payments (Stripe)
+### 3. Payments — DEFERRED (UPI / GPay after development)
 
-Create the products/prices, then set:
+Decision: finish the app and buy the domain first. Payments will be set up through
+GPay/UPI afterwards, not now.
+
+- The current code implements Stripe Checkout plus the billing portal, with a safe
+  fallback: when payment keys are absent, pricing shows the founding-member email
+  path and nothing breaks. `/api/health` correctly reports `"checkout":false`.
+- GPay on the web is not a standalone integration. It usually needs **Razorpay** or
+  **Stripe UPI** (Stripe supports UPI in India). Choose one when payments start,
+  then add its keys, checkout call, webhook and entitlement write.
+- Do **not** enable Stripe card checkout just to make the status page green. A
+  half-configured payment page is worse than a clearly deferred one.
+
+Reference if Stripe is chosen later:
 
 | Variable | Where |
 | --- | --- |
@@ -74,19 +86,29 @@ Webhook endpoint: `https://study-nest-ashen.vercel.app/api/stripe`
 Events: `checkout.session.completed`, `customer.subscription.created`,
 `customer.subscription.updated`, `customer.subscription.deleted`.
 
-Verify: `/api/health` shows `"checkout":true`; a test-mode Checkout completes and
-the `entitlements` row appears in Supabase.
+Verify when enabled: `/api/health` shows `"checkout":true`; a test-mode Checkout
+completes and the `entitlements` row appears in Supabase.
 
-### 4. Email to real students (Resend domain)
+### 4. Email — Brevo now, domain later
 
-Sandbox sender `onboarding@resend.dev` only delivers to the Resend account owner.
+The code now tries **Brevo first**, then Resend, then a webhook. A rejected send
+falls through to the next configured provider. Brevo needs only a verified sender
+email, so it works before a domain exists.
 
-1. Resend → **Domains → Add Domain** (e.g. your own domain).
-2. Add the SPF/DKIM DNS records at your DNS host; wait for **Verified**.
-3. Vercel → add/update `NOTIFY_FROM` = `StudyNest <updates@yourdomain.com>`, redeploy.
-4. App → Settings → Contact email → **📧 Send me a test email**.
+1. Brevo → **Senders, Domains & Dedicated IPs → Senders** → add and verify the
+   sending address (for example `pranav.websitedev@gmail.com`).
+2. Brevo → **SMTP & API → API Keys** → create a transactional key.
+3. Vercel → add for Production:
+   - `BREVO_API_KEY` = the key
+   - `NOTIFY_FROM` = `StudyNest <the-address-verified-in-Brevo>`
+4. Redeploy. `RESEND_API_KEY` can stay as a fallback.
 
-Verify: `/api/email-status` reports the live provider; the test email arrives.
+Verify: `/api/email-status` must report `"provider":"brevo"`, `"sandbox":false`,
+`"misconfigured":false`; then send a test email from Settings → Contact email.
+
+**Domain later:** when the app is finished, buy a domain and verify it in Resend.
+Set `NOTIFY_FROM` to an address on that domain and either remove `BREVO_API_KEY`
+or remove `RESEND_API_KEY` to choose which provider is preferred.
 
 ### 5. Security: rotate exposed secrets
 
@@ -94,6 +116,7 @@ Any key that ever appeared in chat, a log, or a screenshot is compromised.
 
 - [ ] Vercel access token → **Account Settings → Tokens → revoke**, create a new one.
 - [ ] Resend API key → **API Keys → revoke**, create a new one, update Vercel.
+      Do this again after Brevo is live if the old Resend key was ever exposed.
 - [x] GitHub personal access tokens — four expired PATs revoked (InterviewEdge,
       OPENCODE, CLAUDE2, Claude). Kept `OPENCODE9` (active) plus `Cluade4` and
       `CLAUDE3`, which are unused and expire 2026-12-12; revoke those too if unused.
@@ -111,11 +134,12 @@ Rotate **after** the replacement value is already live in Vercel, then redeploy.
 
 ```bash
 curl -s https://study-nest-ashen.vercel.app/api/health
-# expect email:true, supabase:true, serviceRole:true;
-# checkout/push true once Stripe/VAPID are configured
+# expect email:true, push:true, supabase:true, serviceRole:true;
+# checkout stays false until UPI/GPay (or Stripe) is enabled
 
 curl -s https://study-nest-ashen.vercel.app/api/email-status
-# provider flags only, never secrets
+# expect provider:brevo, fallback:resend, sandbox:false, misconfigured:false
+# flags only, never secrets
 
 node tests/launch.test.js && node tests/launch_features.test.js
 
@@ -124,5 +148,6 @@ node scripts/live-smoke.mjs
 node scripts/live-smoke.mjs https://your-preview-url.vercel.app
 ```
 
-Launch is complete when every "Remaining" box is ticked and `/api/health` reports
-`email`, `checkout`, `push` and `supabase` as configured.
+Launch is complete when `/api/health` reports `email`, `push`, `supabase` and
+`serviceRole` as configured. `checkout` is intentionally deferred until the
+UPI/GPay decision, so it is not a launch blocker.

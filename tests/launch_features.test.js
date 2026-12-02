@@ -286,6 +286,13 @@ function authFetch(url) {
       let r = response(); await digest({ method: 'POST', body: {}, headers: {} }, r); assert.strictEqual(r.statusCode, 401);
       r = response(); await digest({ method: 'GET', headers: {} }, r); assert.strictEqual(r.statusCode, 401);
     });
+    await withEnv({}, async () => {
+      setFetch(() => R(200, { id: 'u-1', email: 'student@studynest.local' }));
+      const r = response();
+      await digest({ method: 'POST', headers: { authorization: 'Bearer tok' } }, r);
+      assert.strictEqual(r.statusCode, 400);
+      assert.ok(/real email/i.test(r.body.error), 'undeliverable .local address is rejected with a clear message');
+    });
     await withEnv({ CRON_SECRET: 'cron_dummy' }, async () => {
       setFetch(() => R(200, []));
       const r = response();
@@ -304,6 +311,24 @@ function authFetch(url) {
       await digest({ method: 'GET', query: { force: '1' }, headers: { 'x-cron-secret': 'cron_dummy' } }, forced);
       assert.strictEqual(forced.statusCode, 200);
       assert.ok(!lastFetch.url.includes('day_of_week='), 'manual force sends every opted-in user');
+    });
+    await withEnv({ CRON_SECRET: 'cron_dummy', SUPABASE_SERVICE_ROLE_KEY: 'service_dummy', BREVO_API_KEY: 'xkeysib_dummy', RESEND_API_KEY: 're_dummy', NOTIFY_FROM: 'StudyNest <sender@gmail.com>' }, async () => {
+      const calls = [];
+      setFetch((url) => {
+        calls.push(url);
+        if (url.includes('/rest/v1/digest_settings')) return R(200, [{ user_id: 'u-1', day_of_week: new Date().getUTCDay() }]);
+        if (url.includes('/auth/v1/admin/users/')) return R(200, { email: 'student@example.com' });
+        if (url.includes('/rest/v1/profiles')) return R(200, [{ username: 'student', name: 'Student' }]);
+        if (url.includes('/rest/v1/user_data')) return R(200, []);
+        if (url.includes('api.brevo.com')) return R(200, { messageId: 'm-1' });
+        if (url.includes('api.resend.com')) return R(200, { id: 'r-1' });
+        return R(200, []);
+      });
+      const r = response();
+      await digest({ method: 'GET', headers: { 'x-cron-secret': 'cron_dummy' } }, r);
+      assert.strictEqual(r.body.sent, 1);
+      assert.ok(calls.some(u => u.includes('api.brevo.com')), 'digest uses Brevo first');
+      assert.ok(!calls.some(u => u.includes('api.resend.com')), 'digest does not double-send after Brevo succeeds');
     });
     console.log('digest auth + cron guards ok');
 

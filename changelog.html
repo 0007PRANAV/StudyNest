@@ -78,7 +78,7 @@ footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:v
   </ul>
 </div>
 <div class="card"><h2>What's next</h2>
-<p>These are deployment steps, not app promises: verifying a Resend domain, configuring Stripe keys, generating VAPID keys for Web Push, and setting a Sentry DSN for error monitoring. StudyNest will only report those services as ready when their environment configuration is present and verified.</p>
+<p>These are deployment steps, not app promises. Email now uses a verified Brevo sender (no domain needed); a Resend domain comes later. Payments are deferred until after launch and will use UPI/GPay (via Razorpay or Stripe keys) rather than card checkout. VAPID keys for Web Push are already live, and a Sentry DSN remains optional. StudyNest only reports a service as ready when its environment configuration is present and verified.</p>
 </div>
 
 <footer>© 2026 StudyNest · Built for students · Questions? <a href="mailto:pranav.websitedev@gmail.com">pranav.websitedev@gmail.com</a></footer>

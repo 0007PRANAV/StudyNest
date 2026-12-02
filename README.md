@@ -18,11 +18,11 @@ A mobile-first study companion with notes, question papers, timetables, homework
 - SEO/social metadata, `sitemap.xml`, `robots.txt`, and a real favicon so the app is discoverable and shareable.
 - Settings → **Contact email** lets students receive real email about video reviews; Google/GitHub accounts capture it automatically.
 - In-app feedback modal, offline banner, and a friendly global error message instead of a blank screen.
-- Email on approve/decline is fully implemented: Resend, Brevo or a webhook. See [EMAIL_SETUP.md](EMAIL_SETUP.md) for the one-time Vercel setup. Admin → Settings shows live email status.
+- Email on approve/decline is fully implemented: Brevo first, then Resend, then a webhook (a rejected send falls through to the next provider). See [EMAIL_SETUP.md](EMAIL_SETUP.md) for the one-time Vercel setup. Admin → Settings shows live email status, fallback provider and sandbox/misconfiguration warnings.
 
 ## Launch operations
 
-See [LAUNCH_OPS.md](LAUNCH_OPS.md) for the live status of the remaining dashboard-only steps (service-role key, digest cron, Stripe, Resend domain, secret rotation) with click paths and verification commands.
+See [LAUNCH_OPS.md](LAUNCH_OPS.md) for the live status of the remaining dashboard-only steps (Brevo key, service-role key, digest cron, secret rotation) with click paths and verification commands. A domain and UPI/GPay payments are intentionally deferred until the app is finished.
 
 All launch integrations are **optional**. StudyNest should continue to work in degraded mode when keys are absent; do not claim payments or delivery channels are active unless configuration is present.
 
@@ -37,12 +37,12 @@ Set only the variables for the services you want to activate:
 
 | Feature | Variables | Notes |
 | --- | --- | --- |
-| Payments (Stripe) | `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_CIRCLE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Enables `/api/checkout`, `/api/portal`, `/api/stripe`. When unset, pricing directs users to founding-member email access. No card data touches StudyNest. |
+| Payments (deferred) | Stripe: `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_CIRCLE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Payments are deferred until after launch and will use UPI/GPay (via Razorpay or Stripe UPI). The current code supports Stripe Checkout at `/api/checkout`, `/api/portal`, `/api/stripe`; when unset, pricing directs users to founding-member email access. No card data touches StudyNest. |
 | Server-side AI quotas | `SUPABASE_SERVICE_ROLE_KEY` | Required for per-account daily AI limits and usage rows. Without it the AI falls back to the existing per-connection guard. |
 | Web Push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Enables push subscription/delivery. |
 | Error monitoring | `SENTRY_DSN` | Optional error envelope reporting; no study content is sent. |
 | Analytics | `ANALYTICS_ID` | Optional privacy-friendly event counts via `/api/analytics` (event name, page path, plan only). |
-| Email | `RESEND_API_KEY` + `NOTIFY_FROM`, or `BREVO_API_KEY` + `NOTIFY_FROM`, or `EMAIL_WEBHOOK_URL` | See [EMAIL_SETUP.md](EMAIL_SETUP.md). |
+| Email | `BREVO_API_KEY` + `NOTIFY_FROM` (preferred, no domain), or `RESEND_API_KEY` + `NOTIFY_FROM`, or `EMAIL_WEBHOOK_URL` | See [EMAIL_SETUP.md](EMAIL_SETUP.md). Providers are tried Brevo → Resend → webhook. |
 | Weekly digest | `CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` + an email provider | `vercel.json` defines `GET /api/digest` at `0 7 * * *` UTC; Vercel sends `CRON_SECRET` as the Bearer token. The handler emails only users whose saved weekday matches that day, so each user still gets one digest per week. Users opt in from Settings. |
 
 ### Admin and verification
@@ -51,7 +51,7 @@ Set only the variables for the services you want to activate:
 - Verify public configuration with `GET /api/health` (booleans/status only, including `serviceRole` for server-side quotas/digest) and `GET /api/email-status`. `node scripts/live-smoke.mjs` checks every public page and readiness API against the live deployment.
 - The launch APIs share one Vercel Function (`api/gateway.js`) because Hobby projects allow only 12 Functions per deployment. Public URLs stay unchanged via rewrites; handler logic lives in `lib/`.
 - The gateway disables Vercel body parsing and reads the request stream itself. `/api/stripe` receives the untouched raw bytes so Stripe signature verification is exact; all other routes still get parsed JSON.
-- Before inviting real users, confirm Resend domain verification, Stripe keys/webhook, VAPID keys, and Sentry DSN in the deployment environment.
+- Before inviting real users, confirm the Brevo sender verification and `NOTIFY_FROM`, VAPID keys, and the service-role key. Resend domain verification, Stripe/UPI keys, and Sentry DSN are optional follow-ups.
 
 ### Security and data notes
 
@@ -107,10 +107,10 @@ It creates `library_books`, `library_progress`, `video_submissions`, `user_strea
 
 ### Email notifications (optional)
 
-Video approval/decline emails use `/api/notify`, which supports Resend or Brevo. Set in Vercel:
+Video approval/decline emails use `/api/notify`, which tries Brevo, then Resend, then a webhook. Set in Vercel:
 
-- `RESEND_API_KEY` + `NOTIFY_FROM`, or
-- `BREVO_API_KEY` + `NOTIFY_FROM`
+- `BREVO_API_KEY` + `NOTIFY_FROM` (preferred: verify a sender, no domain needed), or
+- `RESEND_API_KEY` + `NOTIFY_FROM` (after a domain is verified)
 
 Without a key, students still receive an in-app notification in the 🔔 inbox.
 

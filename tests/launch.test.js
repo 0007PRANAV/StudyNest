@@ -90,6 +90,55 @@ function response() {
   assert.ok(sent.html.includes('StudyNest') && sent.html.includes('Good news'), 'branded HTML included');
   assert.strictEqual(sent.to[0], 'student@example.com');
 
+  // Brevo is preferred when both keys are present (no domain required).
+  env.BREVO_API_KEY = 'xkeysib_test';
+  env.NOTIFY_FROM = 'StudyNest <pranav.websitedev@gmail.com>';
+  r = response();
+  await notify({ method: 'POST', body: { to: 'student@example.com', subject: 'Approved', text: 'Good news' }, headers: { authorization: 'Bearer token' } }, r);
+  assert.strictEqual(r.body.ok, true);
+  assert.strictEqual(r.body.provider, 'brevo', 'Brevo wins when both keys exist');
+  const brevoCall = calls[calls.length - 1];
+  assert.ok(brevoCall.url.includes('api.brevo.com'), 'Brevo endpoint used');
+  const brevoBody = JSON.parse(brevoCall.opt.body);
+  assert.strictEqual(brevoBody.sender.email, 'pranav.websitedev@gmail.com');
+  assert.strictEqual(brevoBody.sender.name, 'StudyNest');
+  assert.strictEqual(brevoBody.to[0].email, 'student@example.com');
+
+  // A Brevo rejection falls through to Resend instead of losing the email.
+  global.fetch = async (url, opt) => {
+    calls.push({ url, opt });
+    if (String(url).includes('api.brevo.com')) return { ok: false, status: 400, json: async () => ({ message: 'sender not verified' }) };
+    return { ok: true, status: 200, json: async () => ({ id: 'sent_fallback', messageId: 'sent_fallback' }) };
+  };
+  const beforeFallback = calls.length;
+  r = response();
+  await notify({ method: 'POST', body: { to: 'student@example.com', subject: 'Approved', text: 'Good news' }, headers: { authorization: 'Bearer token' } }, r);
+  assert.strictEqual(r.body.ok, true);
+  assert.strictEqual(r.body.provider, 'resend', 'falls back to Resend when Brevo fails');
+  const attempted = calls.slice(beforeFallback).map(c => String(c.url));
+  assert.ok(attempted.some(u => u.includes('api.brevo.com')), 'Brevo attempted first');
+  assert.ok(attempted.some(u => u.includes('api.resend.com')), 'Resend attempted after Brevo failed');
+  global.fetch = async (url, opt) => {
+    calls.push({ url, opt });
+    return { ok: true, status: 200, json: async () => ({ id: 'sent_1', messageId: 'sent_1' }) };
+  };
+
+  r = response();
+  await status({}, r);
+  assert.strictEqual(r.body.provider, 'brevo');
+  assert.strictEqual(r.body.fallback, 'resend');
+  assert.strictEqual(r.body.sandbox, false);
+  assert.strictEqual(r.body.misconfigured, false);
+  assert.strictEqual(r.body.senderDomain, 'gmail.com');
+
+  env.NOTIFY_FROM = 'StudyNest <onboarding@resend.dev>';
+  r = response();
+  await status({}, r);
+  assert.strictEqual(r.body.misconfigured, true, 'Brevo with a resend.dev sender is flagged');
+  assert.ok(/verified in Brevo/i.test(r.body.hint), 'misconfiguration hint names Brevo');
+  assert.ok(!JSON.stringify(r.body).includes('onboarding@'), 'status never leaks the full sender address');
+
+  delete env.BREVO_API_KEY;
   delete env.RESEND_API_KEY;
   env.EMAIL_WEBHOOK_URL = 'https://hooks.example.com/mail';
   r = response();

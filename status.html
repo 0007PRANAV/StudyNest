@@ -100,7 +100,9 @@ footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0;color:v
     render(map, false);
     if (map.email) {
       fetch('/api/email-status', {headers:{'Accept':'application/json'}}).then(function(r){ return r.json(); }).then(function(mail){
-        if (mail && mail.sandbox) note.textContent = 'Email is enabled but still in Resend sandbox mode: only the Resend account owner receives mail. Verify a domain and update NOTIFY_FROM before inviting students.';
+        if (mail && mail.misconfigured) note.textContent = 'Email is selected but the sender is not verified: set NOTIFY_FROM to the address verified in Brevo, then redeploy.';
+        else if (mail && mail.sandbox) note.textContent = 'Email is enabled but still in Resend sandbox mode: only the Resend account owner receives mail. Verify a domain and update NOTIFY_FROM before inviting students.';
+        else if (mail && mail.provider) note.textContent = 'Email is live through ' + mail.provider + (mail.fallback ? ' with ' + mail.fallback + ' as fallback.' : '.');
       }).catch(function(){});
     }
   }).catch(function(){ render(null, true); });

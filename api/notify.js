@@ -1,10 +1,12 @@
 // POST /api/notify  { to, subject, text }
-// Sends an email through Resend, Brevo, or a generic webhook. Configure ONE of:
-//   RESEND_API_KEY   + NOTIFY_FROM  (e.g. "StudyNest <hello@yourdomain.com>")
-//   BREVO_API_KEY    + NOTIFY_FROM
+// Sends an email through Brevo, Resend, or a generic webhook. Configure one or
+// more of:
+//   BREVO_API_KEY    + NOTIFY_FROM  (preferred: verify a sender, no domain needed)
+//   RESEND_API_KEY   + NOTIFY_FROM  (best with a verified domain)
 //   EMAIL_WEBHOOK_URL               (any endpoint that accepts { to, subject, text })
-// If no provider is configured the endpoint returns { ok:false, skipped:true },
-// so the in-app notification still works and nothing breaks.
+// Providers are tried in that order; if one rejects the send the next configured
+// provider is tried before the request fails. If none are configured the endpoint
+// returns { ok:false, skipped:true }, so in-app notifications still work.
 //
 // SUPABASE_URL / SUPABASE_ANON_KEY can be set in Vercel, but the public project
 // settings are also built in below so email only needs ONE secret to go live.
@@ -51,19 +53,11 @@ module.exports = async function handler(req, res) {
   const brevoKey = process.env.BREVO_API_KEY;
   const hook = process.env.EMAIL_WEBHOOK_URL;
   const html = emailHtml(subject, text);
+  const failures = [];
 
-  try {
-    if (resendKey) {
-      const r = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text, html })
-      });
-      const j = await safeJson(r);
-      if (!r.ok) return res.status(502).json({ ok: false, provider: 'resend', error: (j && (j.message || j.error)) || ('HTTP ' + r.status) });
-      return res.status(200).json({ ok: true, provider: 'resend', id: j && j.id });
-    }
-    if (brevoKey) {
+  // Brevo first: a verified sender works without owning a domain.
+  if (brevoKey) {
+    try {
       const m = /<([^>]+)>/.exec(from);
       const senderEmail = (m ? m[1] : from).trim();
       const senderName = m ? from.replace(/<[^>]+>/, '').trim().replace(/^"|"$/g, '') || 'StudyNest' : 'StudyNest';
@@ -77,22 +71,51 @@ module.exports = async function handler(req, res) {
         })
       });
       const j = await safeJson(r);
-      if (!r.ok) return res.status(502).json({ ok: false, provider: 'brevo', error: (j && (j.message || j.code)) || ('HTTP ' + r.status) });
-      return res.status(200).json({ ok: true, provider: 'brevo', id: j && j.messageId });
+      if (r.ok) return res.status(200).json({ ok: true, provider: 'brevo', id: j && j.messageId });
+      failures.push({ provider: 'brevo', error: (j && (j.message || j.code)) || ('HTTP ' + r.status) });
+    } catch (e) {
+      failures.push({ provider: 'brevo', error: e && e.message ? e.message : 'Brevo request failed' });
     }
-    if (hook && /^https:\/\//.test(hook)) {
+  }
+
+  if (resendKey) {
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: [to], subject, text, html })
+      });
+      const j = await safeJson(r);
+      if (r.ok) return res.status(200).json({ ok: true, provider: 'resend', id: j && j.id });
+      failures.push({ provider: 'resend', error: (j && (j.message || j.error)) || ('HTTP ' + r.status) });
+    } catch (e) {
+      failures.push({ provider: 'resend', error: e && e.message ? e.message : 'Resend request failed' });
+    }
+  }
+
+  if (hook && /^https:\/\//.test(hook)) {
+    try {
       const r = await fetch(hook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ to, subject, text, html, from: 'StudyNest' })
       });
-      if (!r.ok) return res.status(502).json({ ok: false, provider: 'webhook', error: 'HTTP ' + r.status });
-      return res.status(200).json({ ok: true, provider: 'webhook' });
+      if (r.ok) return res.status(200).json({ ok: true, provider: 'webhook' });
+      failures.push({ provider: 'webhook', error: 'HTTP ' + r.status });
+    } catch (e) {
+      failures.push({ provider: 'webhook', error: e && e.message ? e.message : 'Webhook request failed' });
     }
-    return res.status(200).json({ ok: false, skipped: true, reason: 'No RESEND_API_KEY, BREVO_API_KEY or EMAIL_WEBHOOK_URL configured' });
-  } catch (e) {
-    return res.status(500).json({ ok: false, error: e && e.message ? e.message : 'Email failed' });
   }
+
+  if (failures.length) {
+    return res.status(502).json({
+      ok: false,
+      provider: failures[0].provider,
+      error: failures[0].error,
+      attempts: failures
+    });
+  }
+  return res.status(200).json({ ok: false, skipped: true, reason: 'No BREVO_API_KEY, RESEND_API_KEY or EMAIL_WEBHOOK_URL configured' });
 };
 
 function emailHtml(subject, text) {
