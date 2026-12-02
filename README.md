@@ -48,7 +48,7 @@ Set only the variables for the services you want to activate:
 ### Admin and verification
 
 - Canonical admin URL: `https://studynest-admin.vercel.app/`. The main-site `/admin` route redirects there.
-- Verify public configuration with `GET /api/health` (booleans/status only) and `GET /api/email-status`.
+- Verify public configuration with `GET /api/health` (booleans/status only, including `serviceRole` for server-side quotas/digest) and `GET /api/email-status`. `node scripts/live-smoke.mjs` checks every public page and readiness API against the live deployment.
 - The launch APIs share one Vercel Function (`api/gateway.js`) because Hobby projects allow only 12 Functions per deployment. Public URLs stay unchanged via rewrites; handler logic lives in `lib/`.
 - The gateway disables Vercel body parsing and reads the request stream itself. `/api/stripe` receives the untouched raw bytes so Stripe signature verification is exact; all other routes still get parsed JSON.
 - Before inviting real users, confirm Resend domain verification, Stripe keys/webhook, VAPID keys, and Sentry DSN in the deployment environment.
